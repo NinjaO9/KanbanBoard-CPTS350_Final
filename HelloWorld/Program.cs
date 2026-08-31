@@ -6,6 +6,7 @@ namespace ConsoleApplication1
         {
             System.Console.WriteLine("Hello World!");
             PersonTesting();
+            TemperatureTesting();
 
 
         }
@@ -23,7 +24,8 @@ namespace ConsoleApplication1
         
         private static void TemperatureTesting()
         {
-            
+            var t = new Temperature(20);
+            System.Console.WriteLine($"F: {t.GetFahrenheit()},  C: {t.GetCelsius()},   K: {t.GetKelvin()}");
         }
     }
 }
