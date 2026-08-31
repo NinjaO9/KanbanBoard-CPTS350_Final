@@ -5,6 +5,13 @@ namespace ConsoleApplication1
         public static void Main(string[] args)
         {
             System.Console.WriteLine("Hello World!");
+            PersonTesting();
+
+
+        }
+
+        private static void PersonTesting()
+        {
             var p = new Person("Todd", "Keff");
             System.Console.WriteLine(p.Name);
             p.setFirst("Jeff");
@@ -12,7 +19,10 @@ namespace ConsoleApplication1
             System.Console.WriteLine(p.Name);
             p.setName("Please Work");
             System.Console.WriteLine(p.Name);
-            
+        }
+        
+        private static void TemperatureTesting()
+        {
             
         }
     }
