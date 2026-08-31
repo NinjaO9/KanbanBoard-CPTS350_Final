@@ -5,18 +5,25 @@ namespace ConsoleApplication1
 {
     public class Person
     {
-        public Person(string first, string last)
+        private string _firstname;
+        private string _lastname;
+        
+        public Person(string first = "", string last = "")
         {
-            firstname = first;
-            lastname = last;
+            _firstname = first;
+            _lastname = last;
         }
-        public string Name
-        {
-            get => firstname + ' ' + lastname;
-            private set { ; }
-        }
+        
+        public string Name => _firstname + ' ' + _lastname;
+        
+        public void setFirst(string name) => _firstname = name;
+        public void setLast(string name) => _lastname = name;
 
-        private string firstname;
-        private string lastname;
+        public void setName(string name = "")
+        {
+            string[] names = name.Split(' ');
+            _firstname = names[0];
+            if (names.Length > 1) _lastname = names[1];
+        }
     }
 }

@@ -5,8 +5,14 @@ namespace ConsoleApplication1
         public static void Main(string[] args)
         {
             System.Console.WriteLine("Hello World!");
-            Person p = new Person("Todd", "Keff");
+            var p = new Person("Todd", "Keff");
             System.Console.WriteLine(p.Name);
+            p.setFirst("Jeff");
+            p.setLast("Jefferson");
+            System.Console.WriteLine(p.Name);
+            p.setName("Please Work");
+            System.Console.WriteLine(p.Name);
+            
             
         }
     }
