@@ -4,7 +4,7 @@ using System;
 
 public class LinkedList
 {
-    private LinkedListNode head;
+    private LinkedListNode? head;
 
     public LinkedList()
     {
@@ -46,7 +46,7 @@ public class LinkedList
     // Optional method to display the linked list
     public void ShowList()
     {
-        LinkedListNode current = head;
+        LinkedListNode? current = head;
 
         while (current != null)
         {
