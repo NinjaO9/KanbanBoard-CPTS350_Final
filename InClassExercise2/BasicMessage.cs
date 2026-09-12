@@ -4,6 +4,12 @@ using System;
 
 public class BasicMessage
 {
+
+    public enum WriteMode
+    {
+        ToConsole,
+        ToFile
+    }
     // Field
     private string message;
 
@@ -27,8 +33,13 @@ public class BasicMessage
     }
 
     // ShowMessage method
-    public void ShowMessage()
+    public void ShowMessage(WriteMode mode =  WriteMode.ToConsole)
     {
-        Console.WriteLine(message);
+        if (mode == WriteMode.ToConsole) Console.WriteLine(message);
+        else if (mode == WriteMode.ToFile)
+        {
+            using StreamWriter sWriter = new StreamWriter("myFirstFile.txt");
+            sWriter.WriteLine(Message);
+        }
     }
 }

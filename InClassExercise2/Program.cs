@@ -13,17 +13,12 @@
             // Create an instance of BasicMessage with "Hello World!"
             BasicMessage myMessage = new BasicMessage("Hello World!");
 
-            // Option 2: Show the message on the console
+            // Modified ShowMessage function to write to either Console or File, based on user input.
             Console.WriteLine("Message shown on console:");
             myMessage.ShowMessage();
-
-
-            // Option 3: Show the message in a text file
-            using (StreamWriter sWriter =
-                   new StreamWriter("myFirstFile.txt"))
-            {
-                sWriter.WriteLine(myMessage.Message);
-            }
+            Console.WriteLine("Message being written to file...");
+            myMessage.ShowMessage(BasicMessage.WriteMode.ToFile);
+            
 
             Console.WriteLine("Message has also been saved to myFirstFile.txt.");
 
