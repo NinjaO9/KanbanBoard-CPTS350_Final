@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InClassExercise2", "InClass
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWorldTests", "HelloWorldTests\HelloWorldTests.csproj", "{350ABEAA-D002-4F6C-A8C1-B178958A2C65}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWorldFileStream", "HelloWorldFileStream\HelloWorldFileStream.csproj", "{85755CD2-C6F1-475F-848E-A1BCCE34CBB0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{350ABEAA-D002-4F6C-A8C1-B178958A2C65}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{350ABEAA-D002-4F6C-A8C1-B178958A2C65}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{350ABEAA-D002-4F6C-A8C1-B178958A2C65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85755CD2-C6F1-475F-848E-A1BCCE34CBB0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85755CD2-C6F1-475F-848E-A1BCCE34CBB0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85755CD2-C6F1-475F-848E-A1BCCE34CBB0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85755CD2-C6F1-475F-848E-A1BCCE34CBB0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
