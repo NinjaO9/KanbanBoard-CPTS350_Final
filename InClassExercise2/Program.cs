@@ -4,7 +4,7 @@
     {
         static void Main(string[] args)
         {
-            Angle a = new Angle(50, Angle.MODE.degrees);
+            Angle a = new Angle(50, Angle.Mode.Degrees);
             AngleStruct ast = new AngleStruct(0, 25);
             Console.WriteLine($"Before function: struct {ast.Degrees}      class: {a.Degree}");
             Structvclass(ast, a);

@@ -1,0 +1,2 @@
+[*.cs]
+dotnet_diagnostic.SA1309.severity = none
