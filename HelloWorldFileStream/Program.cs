@@ -1,26 +1,34 @@
-﻿namespace HelloWorldFileStream;
+﻿// <copyright file="Program.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
+namespace HelloWorldFileStream;
+
+/// <summary>
+/// Entry Point of Program.
+/// </summary>
 internal class Program
 {
+    /// <summary>
+    /// Main function.
+    /// </summary>
+    /// <param name="args">Arguments.</param>
     public static void Main(string[] args)
     {
-        string? fileName = null;
-        string? fileContent = null;
-        var res = 0;
-        
         do
         {
-            res = 0;
             Console.WriteLine("Enter the filename to write in: ");
-            fileName = Console.ReadLine();
+            var fileName = Console.ReadLine();
 
             Console.WriteLine("Enter the content for the file: ");
-            fileContent = Console.ReadLine();
-            if ((fileName == null || fileContent == null) || StreamOutputs.Save(fileContent, fileName) == 1)
+            var fileContent = Console.ReadLine();
+            if ((fileName != null && fileContent != null) && StreamOutputs.Save(fileContent, fileName) != 1)
             {
-                Console.WriteLine($"An error occured writing to file: \"{fileName}\". Please try again.");
-                res = 1;
+                break;
             }
-        } while (res == 1);
+
+            Console.WriteLine($"An error occured writing to file: \"{fileName}\". Please try again.");
+        }
+        while (true);
     }
 }
