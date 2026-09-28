@@ -7,7 +7,7 @@
         x:Class="PropertyChangedEventsDemo.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="PropertyChangedEventsDemo">
+        Title="{Binding WindowTitle}">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -20,14 +20,24 @@
             <!-- First name panel-->
             <TextBlock>First Name</TextBlock>
         </StackPanel>
-        <Button>First name is currently [placeholder]. Click to change to Joe.</Button>
-        <Button>First name is currently [placeholder]. Click to change to Bob.</Button>
+        <Button Content="{Binding FirstName, StringFormat='First name is currently \{0:C\} Click to change to Joe'}" 
+                Command="{Binding ButtonFirstNameOnCLickCommand}" 
+                CommandParameter="Joe"/>
+        <Button Content="{Binding FirstName, StringFormat='First name is currently \{0:C\} Click to change to Bob'}" 
+                Command="{Binding ButtonFirstNameOnCLickCommand}" 
+                CommandParameter="Bob"/>
         <StackPanel>
             <!-- Last name panel-->
             <TextBlock>Last Name</TextBlock>
         </StackPanel>
-        <Button>Last name is currently [placeholder]. Click to change to Smith.</Button>
-        <Button>Last name is currently [placeholder]. Click to change to Johnson.</Button>
+        <Button Content="{Binding LastName, StringFormat='Last name is currently \{0:C\} Click to change to Smith'}" 
+                Command="{Binding ButtonLastNameOnCLickCommand}" 
+                CommandParameter="Smith"
+                />
+        <Button  Content="{Binding LastName, StringFormat='Last name is currently \{0:C\} Click to change to Johnson'}"
+                 Command="{Binding ButtonLastNameOnCLickCommand}" 
+                 CommandParameter="Johnson"
+                 />
     </StackPanel>
 
 </Window>
