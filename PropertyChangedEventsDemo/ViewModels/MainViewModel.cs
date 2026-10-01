@@ -1,44 +1,37 @@
-using System.ComponentModel;
-using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyChangedEventsDemo.Models;
-
 namespace PropertyChangedEventsDemo.ViewModels;
 
+using System.ComponentModel;
+using PropertyChangedEventsDemo.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+/// <summary>
+/// MainViewModel partial class; handles the view that the user sees.
+/// </summary>
 public partial class MainViewModel : ViewModelBase
 {
-    private Person _dummy = new Person();
+    /// <summary>
+    /// Hardcoded prefix for window title.
+    /// </summary>
+    private const string WindowTitlePrefix = "Cpts 321: Property Changed Events Demo";
 
-    private readonly string _windowTitlePrefix = "Cpts 321: Property Changed Events Demo";
+    /// <summary>
+    /// Dummy person obj. to contain active person.
+    /// </summary>
+    [ObservableProperty]
+    private Person _dummy = new();
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainViewModel"/> class.
+    /// Basic constructor for MainViewModel to initialize variables/properties.
+    /// </summary>
     public MainViewModel()
     {
-        this._dummy.PropertyChanged += this.Person_PropertyChanged;
-        this.WindowTitle = this._windowTitlePrefix;
-    }
-
-    private void Person_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(this._dummy.FirstName))
-        {
-            this.FirstName = this._dummy.FirstName;
-        }
-        else if (e.PropertyName == nameof(this._dummy.LastName))
-        {
-            this.LastName = this._dummy.LastName;
-        }
-
-        this.WindowTitle = $"{this._windowTitlePrefix} - {this._dummy.FirstName} {this._dummy.LastName}";
+        this.Dummy.PropertyChanged += this.Person_PropertyChanged;
+        this.WindowTitle = WindowTitlePrefix;
     }
 
     [ObservableProperty]
     public partial string WindowTitle { get; set; }
-
-    [ObservableProperty]
-    public partial string FirstName { get; set; }
-
-    [ObservableProperty]
-    public partial string LastName { get; set; }
-
 
     /// <summary>
     /// Button action on first name.
@@ -46,8 +39,7 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="newFirstName">new first name.</param>
     public void ButtonFirstNameOnCLickCommand(string newFirstName)
     {
-        this._dummy.FirstName = newFirstName;
-        this.FirstName = this._dummy.FirstName;
+        this.Dummy.FirstName = newFirstName;
     }
 
     /// <summary>
@@ -56,7 +48,11 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="newLastName">new last name.</param>
     public void ButtonLastNameOnCLickCommand(string newLastName)
     {
-        this._dummy.LastName = newLastName;
-        this.LastName = this._dummy.LastName;
+        this.Dummy.LastName = newLastName;
+    }
+
+    private void Person_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        this.WindowTitle = $"{WindowTitlePrefix} - {this.Dummy.FirstName} {this.Dummy.LastName}";
     }
 }

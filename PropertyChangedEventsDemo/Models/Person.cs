@@ -10,6 +10,8 @@ public partial class Person : INotifyPropertyChanged
     private string _firstName;
     private string _lastName;
 
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     public string FirstName
     {
         get => this._firstName;
@@ -21,15 +23,22 @@ public partial class Person : INotifyPropertyChanged
         get => this._lastName;
         set => this.SetField(ref this._lastName, value);
     }
-    
+
     /// <inheritdoc/>
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
+    /// <summary>
+    /// Special SetField function to share custom set functionality on properties and trigger observers.
+    /// </summary>
+    /// <param name="field">Field being changed.</param>
+    /// <param name="value">Value to be set for the change.</param>
+    /// <param name="propertyName">Name of the property being changed.</param>
+    /// <typeparam name="T">Type of field/value (must match).</typeparam>
+    /// <returns>Success if a change happened.</returns>
     protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value))
