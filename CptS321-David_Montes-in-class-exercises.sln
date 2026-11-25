@@ -28,6 +28,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_UI", "Final_Exam
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_Engine", "Final_Exam_Engine\Final_Exam_Engine.csproj", "{63CA0D8E-2656-4A24-9CA3-2FD2EF89DE53}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_Tests", "Final_Exam_Tests\Final_Exam_Tests.csproj", "{55CCE020-E04D-445D-A353-3D76E01C930B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -90,5 +92,9 @@ Global
 		{63CA0D8E-2656-4A24-9CA3-2FD2EF89DE53}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{63CA0D8E-2656-4A24-9CA3-2FD2EF89DE53}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{63CA0D8E-2656-4A24-9CA3-2FD2EF89DE53}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55CCE020-E04D-445D-A353-3D76E01C930B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55CCE020-E04D-445D-A353-3D76E01C930B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55CCE020-E04D-445D-A353-3D76E01C930B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55CCE020-E04D-445D-A353-3D76E01C930B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
