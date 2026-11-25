@@ -26,6 +26,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SOLIDPrinciplesExample", "S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_UI", "Final_Exam_UI\Final_Exam_UI.csproj", "{C05BE3E9-02DC-4919-9FC7-283840709162}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_Engine", "Final_Exam_Engine\Final_Exam_Engine.csproj", "{5E8A1482-BF85-47C3-8B67-A0DDEF814E24}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -84,5 +86,9 @@ Global
 		{C05BE3E9-02DC-4919-9FC7-283840709162}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C05BE3E9-02DC-4919-9FC7-283840709162}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C05BE3E9-02DC-4919-9FC7-283840709162}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E8A1482-BF85-47C3-8B67-A0DDEF814E24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E8A1482-BF85-47C3-8B67-A0DDEF814E24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E8A1482-BF85-47C3-8B67-A0DDEF814E24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E8A1482-BF85-47C3-8B67-A0DDEF814E24}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
