@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteControl", "RemoteCont
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SOLIDPrinciplesExample", "SOLIDPrinciplesExample\SOLIDPrinciplesExample.csproj", "{22CAA334-BB53-4CAA-9390-4E83402418EE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Final_Exam_UI", "Final_Exam_UI\Final_Exam_UI.csproj", "{C05BE3E9-02DC-4919-9FC7-283840709162}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -78,5 +80,9 @@ Global
 		{22CAA334-BB53-4CAA-9390-4E83402418EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{22CAA334-BB53-4CAA-9390-4E83402418EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{22CAA334-BB53-4CAA-9390-4E83402418EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C05BE3E9-02DC-4919-9FC7-283840709162}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C05BE3E9-02DC-4919-9FC7-283840709162}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C05BE3E9-02DC-4919-9FC7-283840709162}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C05BE3E9-02DC-4919-9FC7-283840709162}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
