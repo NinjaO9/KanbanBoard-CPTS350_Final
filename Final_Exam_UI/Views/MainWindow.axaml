@@ -24,8 +24,8 @@
             <StackPanel>
                 <Button Content="☰" Command="{Binding TogglePaneCommand}"
                         Width="48" HorizontalAlignment="Left" />
-                <ListBox ItemsSource="{Binding NavItems}"
-                         SelectedItem="{Binding SelectedNavItem}"
+                <ListBox ItemsSource="{Binding MenuItems}"
+                         SelectedItem="{Binding SelectedMenuItem}"
                          Background="Transparent">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
