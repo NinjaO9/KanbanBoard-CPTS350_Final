@@ -15,7 +15,7 @@ public abstract class Card
     /// <param name="creator">The creator of this card.</param>
     /// <param name="title">The title of this card.</param>
     /// <param name="description">The description of this card.</param>
-    public Card(Member creator, string title, string description = "")
+    protected Card(Member creator, string title, string description = "")
     {
         this.Id = Guid.NewGuid();
         this.Title = title;
