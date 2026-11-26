@@ -3,6 +3,9 @@
   <component name="AvaloniaProject">
     <option name="projectPerEditor">
       <map>
+        <entry key="Final_Exam_UI/App.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
+        <entry key="Final_Exam_UI/Views/LoginWindow.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
+        <entry key="Final_Exam_UI/Views/MainWindow.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
         <entry key="PropertyChangedEventsDemo/App.axaml" value="PropertyChangedEventsDemo/PropertyChangedEventsDemo.csproj" />
         <entry key="PropertyChangedEventsDemo/Views/MainWindow.axaml" value="PropertyChangedEventsDemo/PropertyChangedEventsDemo.csproj" />
       </map>

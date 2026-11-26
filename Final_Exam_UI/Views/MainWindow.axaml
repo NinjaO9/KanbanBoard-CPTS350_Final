@@ -39,7 +39,25 @@
             </StackPanel>
         </SplitView.Pane>
         <SplitView.Content>
-            <TextBlock Text="Hello world" />
+            <DockPanel VerticalAlignment="Top">
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="Edit">
+                        <MenuItem Header="Undo"/>
+                        <MenuItem Header="Redo"/>
+                    </MenuItem>
+                    <MenuItem Header="Board">
+                        <MenuItem Header="New Card"/>
+                        <Separator />
+                        <MenuItem Header="New Board"/>
+                        <MenuItem Header="Open Board"/>
+                    </MenuItem>
+                    <MenuItem Header="Team">
+                        <MenuItem Header="Add Member"/>
+                        <MenuItem Header="Remove Member"/>
+                        <MenuItem Header="See Members"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
         </SplitView.Content>
     </SplitView>
 
