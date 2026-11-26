@@ -4,4 +4,8 @@
 
 namespace Final_Exam_Engine;
 
-public record CardStatus();
+/// <summary>
+/// Record to handle generic Card Statuses in the Board Templates.
+/// </summary>
+/// <param name="Status">Status of the card as a string.</param>
+public record CardStatus(string Status);
