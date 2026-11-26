@@ -14,9 +14,33 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
-
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    
+    <SplitView IsPaneOpen="{Binding IsPaneOpen}"
+               DisplayMode="CompactInline"
+               CompactPaneLength="48"
+               OpenPaneLength="200"
+               PanePlacement="Right">
+        <SplitView.Pane>
+            <StackPanel>
+                <Button Content="☰" Command="{Binding TogglePaneCommand}"
+                        Width="48" HorizontalAlignment="Left" />
+                <ListBox ItemsSource="{Binding NavItems}"
+                         SelectedItem="{Binding SelectedNavItem}"
+                         Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <!-- <StackPanel Orientation="Horizontal" Spacing="12" Height="40"> -->
+                            <!--     <PathIcon Data="{Binding Icon}" Width="16" /> -->
+                            <!--     <TextBlock Text="{Binding Title}" VerticalAlignment="Center" /> -->
+                            <!-- </StackPanel> -->
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </SplitView.Pane>
+        <SplitView.Content>
+            <TextBlock Text="Hello world" />
+        </SplitView.Content>
+    </SplitView>
 
 </Window>
