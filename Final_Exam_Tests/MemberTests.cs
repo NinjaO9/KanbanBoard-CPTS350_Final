@@ -65,7 +65,7 @@ public class MemberTests
         this._member.AssignCard(second);
 
         Assert.That(this._member.AssignedCards, Is.EqualTo(new[] { second }));
-        Assert.Throws<Exception>(() => this._member.RemoveCard(first));
+        Assert.Throws<InvalidOperationException>(() => this._member.RemoveCard(first));
     }
 
     /// <summary>
@@ -90,8 +90,8 @@ public class MemberTests
         var card = new BugCard(this._creator, "Bug");
 
         this._member.AssignCard(card);
-        this._member.AssignCard(card);
 
+        Assert.Throws<InvalidOperationException>(() => this._member.AssignCard(card));
         Assert.That(this._member.AssignedCards, Is.EqualTo(new[] { card }));
     }
 
@@ -175,7 +175,7 @@ public class MemberTests
         var card = new BugCard(this._creator, "Bug");
         this._member.AssignCard(card);
 
-        Assert.Throws<Exception>(() => this._member.UnwatchCard(card));
+        Assert.Throws<InvalidOperationException>(() => this._member.UnwatchCard(card));
     }
 
     /// <summary>
