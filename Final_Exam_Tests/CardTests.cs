@@ -4,7 +4,6 @@
 
 using Final_Exam_Engine;
 using Final_Exam_Engine.Cards;
-using NUnit.Framework.Constraints;
 
 namespace Final_Exam_Tests;
 
@@ -103,7 +102,7 @@ public class CardTests
     }
 
     /// <summary>
-    /// Tests that a given card type properly counts for capacity
+    /// Tests that a given card type properly counts for capacity.
     /// </summary>
     /// <param name="cardType">Type of the card to test.</param>
     /// <param name="expectedValue">Constraint that is expected to be true.</param>
