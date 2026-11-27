@@ -2,6 +2,7 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using System.ComponentModel;
 using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_Engine.BoardTemplates;
@@ -24,8 +25,10 @@ public class SoftwareProjectTemplate : BoardTemplate
 
         this.SupportedBoardStatuses = new List<CardStatus>
         {
-            new CardStatus("To Do"),
+            new CardStatus("Backlog"),
+            new CardStatus("Assigned"),
             new CardStatus("In Progress"),
+            new CardStatus("Review"),
             new CardStatus("Done"),
         };
     }
@@ -35,4 +38,19 @@ public class SoftwareProjectTemplate : BoardTemplate
 
     /// <inheritdoc/>
     public override IReadOnlyList<CardStatus> SupportedBoardStatuses { get; }
+
+    /// <inheritdoc/>
+    public override void HandleCardChange(object? sender, EventArgs args)
+    {
+        if (sender is Card card && args is PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(Card.Assignee))
+            {
+                if (card.Status == this.SupportedBoardStatuses[0])
+                {
+                    card.Status = this.SupportedBoardStatuses[1];
+                }
+            }
+        }
+    }
 }

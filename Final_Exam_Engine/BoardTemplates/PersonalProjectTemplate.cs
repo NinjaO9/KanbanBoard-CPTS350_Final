@@ -24,17 +24,24 @@ public class PersonalProjectTemplate : BoardTemplate
 
         this.SupportedBoardStatuses = new List<CardStatus>
         {
-            new CardStatus("Backlog"),
-            new CardStatus("Assigned"),
+            new CardStatus("To Do"),
             new CardStatus("In Progress"),
-            new CardStatus("Review"),
             new CardStatus("Done"),
         };
     }
+
+    /// <inheritdoc/>
+    public override bool EnforcesCapacity { get; } = false;
 
     /// <inheritdoc/>
     public override IReadOnlyList<Type> SupportedCardTypes { get; }
 
     /// <inheritdoc/>
     public override IReadOnlyList<CardStatus> SupportedBoardStatuses { get; }
+
+    /// <inheritdoc/>
+    public override void HandleCardChange(object? sender, EventArgs args)
+    {
+        return; // nothing needs to happen here.
+    }
 }

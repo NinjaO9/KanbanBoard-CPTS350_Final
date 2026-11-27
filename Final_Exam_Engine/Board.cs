@@ -111,6 +111,11 @@ public class Board : INotifyPropertyChanged
     /// <param name="card">Card to be added.</param>
     public void AddCard(Card card)
     {
+        if (!this.SupportedCardTypes.Contains(card.GetType()))
+        {
+            throw new NotSupportedException($"Card type not supported by {this.GetType().Name}");
+        }
+
         card.PropertyChanged += this.OnCardPropertyChanged;
         this.Cards.Add(card);
     }
@@ -167,6 +172,6 @@ public class Board : INotifyPropertyChanged
     /// <param name="e">Arguments supplied.</param>
     private void OnCardPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        throw new NotImplementedException();
+        this._boardTemplate.HandleCardChange(sender, e);
     }
 }

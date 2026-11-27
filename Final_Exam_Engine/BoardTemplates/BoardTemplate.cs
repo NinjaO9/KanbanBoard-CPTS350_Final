@@ -28,4 +28,11 @@ public abstract class BoardTemplate
     /// Gets a value indicating whether simple status check to see if the template enforces a capacity.
     /// </summary>
     public virtual bool EnforcesCapacity => true;
+
+    /// <summary>
+    /// This template's special reaction to when a card changes.
+    /// </summary>
+    /// <param name="sender">The sender of the change.</param>
+    /// <param name="args">Arguments of the change.</param>
+    public abstract void HandleCardChange(object? sender, EventArgs args);
 }
