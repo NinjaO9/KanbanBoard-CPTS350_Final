@@ -156,6 +156,11 @@ public abstract class Card : INotifyPropertyChanged
     /// <returns>Success value.</returns>
     protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
+        if (this.Status == new CardStatus("Done"))
+        {
+            throw new InvalidOperationException("Cannot edit a Card that has already been completed.");
+        }
+
         if (EqualityComparer<T>.Default.Equals(field, value))
         {
             return false;
