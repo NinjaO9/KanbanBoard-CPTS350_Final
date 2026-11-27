@@ -24,10 +24,8 @@ public class SoftwareProjectTemplate : BoardTemplate
 
         this.SupportedBoardStatuses = new List<CardStatus>
         {
-            new CardStatus("Backlog"),
-            new CardStatus("Assigned"),
+            new CardStatus("To Do"),
             new CardStatus("In Progress"),
-            new CardStatus("Review"),
             new CardStatus("Done"),
         };
     }
