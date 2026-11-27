@@ -17,5 +17,15 @@ public abstract class BoardTemplate
     /// <summary>
     /// Gets supported card statuses for this board template.
     /// </summary>
-    public abstract IReadOnlyList<BoardStatus> SupportedBoardStatuses { get; }
+    public abstract IReadOnlyList<CardStatus> SupportedBoardStatuses { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether simple status check to see if additional members are allowed for this template.
+    /// </summary>
+    public virtual bool AllowsAdditionalMembers => true;
+
+    /// <summary>
+    /// Gets a value indicating whether simple status check to see if the template enforces a capacity.
+    /// </summary>
+    public virtual bool EnforcesCapacity => true;
 }
