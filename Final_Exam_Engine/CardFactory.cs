@@ -2,7 +2,6 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
-using System.Reflection;
 using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_Engine;
@@ -74,25 +73,5 @@ public class CardFactory
     public IEnumerable<string> GetAvailableCardTypes()
     {
         return this._cardTypes.Keys;
-    }
-
-    /// <summary>
-    /// Reads static property of a card type.
-    /// </summary>
-    /// <param name="type">Type of the card to be created.</param>
-    /// <param name="name">Name of the property to be searched for.</param>
-    /// <typeparam name="T">Type of the expected property.</typeparam>
-    /// <returns>Value of the property, if found.</returns>
-    /// <exception cref="InvalidOperationException">Property does not exist.</exception>
-    private static T ReadStaticProperty<T>(Type type, string name)
-    {
-        var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Static);
-
-        if (property is null)
-        {
-            throw new InvalidOperationException($"{type.Name} has no static property {name}.");
-        }
-
-        return (T)property.GetValue(null)!;
     }
 }
