@@ -19,4 +19,7 @@ public class ChoreCard : Card
         : base(creator, title, description)
     {
     }
+
+    /// <inheritdoc/>
+    public override bool CountsForCapacity => false;
 }

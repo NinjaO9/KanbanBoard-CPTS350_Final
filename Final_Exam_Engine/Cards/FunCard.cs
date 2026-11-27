@@ -19,4 +19,7 @@ public class FunCard : Card
         : base(creator, title, description)
     {
     }
+
+    /// <inheritdoc/>
+    public override bool CountsForCapacity => false;
 }

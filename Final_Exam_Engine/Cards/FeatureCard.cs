@@ -19,4 +19,20 @@ public class FeatureCard : Card
         : base(creator, title, description)
     {
     }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether check if the criteria required for this card is complete.
+    /// (Dev note: I will keep criteria a public setter. There isn't really something requiring special criteria stuff, so I will let it be a simple toggle).
+    /// </summary>
+    public bool CriteriaComplete
+    {
+        get;
+        set;
+    }
+
+    /// <inheritdoc/>
+    public override bool CanComplete()
+    {
+        return this.CriteriaComplete;
+    }
 }

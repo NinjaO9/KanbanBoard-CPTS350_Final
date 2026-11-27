@@ -10,6 +10,11 @@ namespace Final_Exam_Engine.Cards;
 public class BugCard : Card
 {
     /// <summary>
+    /// Member that verified the bug has been fixed.
+    /// </summary>
+    private Member? _verifier;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="BugCard"/> class.
     /// </summary>
     /// <param name="creator">Creator of this card.</param>
@@ -19,5 +24,29 @@ public class BugCard : Card
         : base(creator, title, description)
     {
     }
-        
+
+    /// <summary>
+    /// Gets property for the verifier.
+    /// </summary>
+    public Member? Verifier
+    {
+        get => this._verifier;
+        private set => this.SetField(ref this._verifier, value);
+    }
+
+    /// <inheritdoc/>
+    public override bool CanComplete()
+    {
+        return this.Verifier != null;
+    }
+
+    /// <summary>
+    /// Verifies that the bug has been fixed.
+    /// </summary>
+    /// <param name="member">Member that is verifying the fix.</param>
+    public void Verify(Member member)
+    {
+        this.Verifier = member;
+        this.OnPropertyChanged(nameof(this.Verifier));
+    }
 }
