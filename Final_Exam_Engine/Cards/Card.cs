@@ -2,13 +2,41 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace Final_Exam_Engine.Cards;
 
 /// <summary>
 /// Base card class for other cards to inherit from.
 /// </summary>
-public abstract class Card
+public abstract class Card : INotifyPropertyChanged
 {
+    /// <summary>
+    /// Field for the due date of the card.
+    /// </summary>
+    private DateTime? _dueDate;
+
+    /// <summary>
+    /// Field for the assignee of the card.
+    /// </summary>
+    private Member? _assignee;
+
+    /// <summary>
+    /// Field for the title of the card.
+    /// </summary>
+    private string _title;
+
+    /// <summary>
+    /// Field for the description of this card.
+    /// </summary>
+    private string _description;
+
+    /// <summary>
+    /// Field for the status of this card.
+    /// </summary>
+    private CardStatus? _status;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Card"/> class.
     /// </summary>
@@ -18,10 +46,13 @@ public abstract class Card
     protected Card(Member creator, string title, string description = "")
     {
         this.Id = Guid.NewGuid();
-        this.Title = title;
-        this.Description = description;
+        this._title = title;
+        this._description = description;
         this.Creator = creator;
     }
+
+    /// <inheritdoc/>
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
     /// Gets iD for this card.
@@ -29,14 +60,22 @@ public abstract class Card
     public Guid Id { get; private set; }
 
     /// <summary>
-    /// Gets the title of this card.
+    /// Gets or sets the title of this card.
     /// </summary>
-    public string Title { get; private set; }
+    public string Title
+    {
+        get => this._title;
+        set => this.SetField(ref this._title, value);
+    }
 
     /// <summary>
-    /// Gets the description of this card.
+    /// Gets or sets the description of this card.
     /// </summary>
-    public string Description { get; private set; }
+    public string Description
+    {
+        get => this._description;
+        set => this.SetField(ref this._description, value);
+    }
 
     /// <summary>
     /// Gets the creator of this card.
@@ -49,17 +88,81 @@ public abstract class Card
     public List<Card> Dependencies { get; private set; } = [];
 
     /// <summary>
-    /// Gets the assignee of this card.
+    /// Gets or sets the assignee of this card.
     /// </summary>
-    public Member? Assignee { get; private set; }
+    public Member? Assignee
+    {
+        get => this._assignee;
+        set => this.SetField(ref this._assignee, value);
+    }
 
     /// <summary>
-    /// Gets the due date of this card.
+    /// Gets or sets the due date of this card.
     /// </summary>
-    public DateTime? DueDate { get; private set; }
+    public DateTime? DueDate
+    {
+        get => this._dueDate;
+        set => this.SetField(ref this._dueDate, value);
+    }
 
     /// <summary>
-    /// Gets the current status of this card.
+    /// Gets or sets the current status of this card.
     /// </summary>
-    public CardStatus? Status { get; private set; }
+    public CardStatus? Status
+    {
+        get => this._status;
+        set => this.SetField(ref this._status, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether flag for if this card counts for the capacity of a member.
+    /// </summary>
+    public virtual bool CountsForCapacity => true;
+
+    /// <summary>
+    /// Checks if the current card can be completed.
+    /// </summary>
+    /// <returns>Boolean if card can be completed or not.</returns>
+    public virtual bool CanComplete()
+    {
+        return true;
+    }
+
+    /// <summary>
+    /// Adds a card as a dependency of this card.
+    /// </summary>
+    /// <param name="card">Makes the passed card a dependency of this card.</param>
+    public void AddDependency(Card card)
+    {
+        this.Dependencies.Add(card);
+    }
+
+    /// <summary>
+    /// Action to be completed when a property is changed.
+    /// </summary>
+    /// <param name="propertyName">Name of the property changed.</param>
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    /// <summary>
+    /// Sets the field of a property.
+    /// </summary>
+    /// <param name="field">Field to set.</param>
+    /// <param name="value">Value to set a field.</param>
+    /// <param name="propertyName">Name of the property being modified.</param>
+    /// <typeparam name="T">Type of the field.</typeparam>
+    /// <returns>Success value.</returns>
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        this.OnPropertyChanged(propertyName);
+        return true;
+    }
 }
