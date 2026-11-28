@@ -9,7 +9,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Tests;
 
 /// <summary>
-/// Collection of tests to test a board
+/// Collection of tests to test a board.
 /// </summary>
 [TestFixture]
 public class BoardTests
