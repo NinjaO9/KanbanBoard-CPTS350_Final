@@ -36,4 +36,8 @@
     <ItemGroup>
       <AdditionalFiles Include="stylecop.json" />
     </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Final_Exam_Engine\Final_Exam_Engine.csproj" />
+    </ItemGroup>
 </Project>
