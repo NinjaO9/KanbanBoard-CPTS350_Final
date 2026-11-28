@@ -165,6 +165,13 @@ public abstract class Card : INotifyPropertyChanged
     public virtual bool CountsForCapacity => true;
 
     /// <summary>
+    /// Checks if a handler exists in the subscriber list.
+    /// </summary>
+    /// <param name="handler">Handler to check.</param>
+    /// <returns>If the handler is subscribed.</returns>
+    public bool HasPropertyChangedSubscriber(PropertyChangedEventHandler handler) => this.PropertyChanged?.GetInvocationList().Contains(handler) == true;
+
+    /// <summary>
     /// Checks if the current card can be completed.
     /// </summary>
     /// <returns>Boolean if card can be completed or not.</returns>

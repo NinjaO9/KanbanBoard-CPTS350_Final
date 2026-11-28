@@ -89,7 +89,7 @@ public class UndoRedoTests
         Assert.That(value, Is.EqualTo(1));
         this._manager.Redo();
         Assert.That(value, Is.EqualTo(2));
-        Assert.Throws<Exception>(() => this._manager.Redo());
+        Assert.Throws<InvalidOperationException>(() => this._manager.Redo());
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public class UndoRedoTests
 
         this._manager.AddAction(new RecordingAction(() => { }, () => { }));
 
-        Assert.Throws<Exception>(() => this._manager.Redo());
+        Assert.Throws<InvalidOperationException>(() => this._manager.Redo());
         Assert.DoesNotThrow(() => this._manager.Undo());
     }
 
@@ -117,7 +117,7 @@ public class UndoRedoTests
         var calls = 0;
         this._manager.AddAction(new RecordingAction(() => { }, () => calls++));
 
-        Assert.Throws<Exception>(() => second.Undo());
+        Assert.Throws<InvalidOperationException>(() => second.Undo());
         this._manager.Undo();
 
         Assert.That(calls, Is.EqualTo(1));

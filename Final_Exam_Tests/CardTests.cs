@@ -85,6 +85,9 @@ public class CardTests
             Assert.That(card.CanComplete(), Is.True);
             Assert.That(changed, Does.Contain("Verifier"));
         });
+
+        card.Verifier = null;
+        Assert.That(card.CanComplete(), Is.False);
     }
 
     /// <summary>
@@ -96,7 +99,8 @@ public class CardTests
         var card = new FeatureCard(this._creator, "Feature");
         Assert.That(card.CanComplete(), Is.False);
 
-        card.CriteriaComplete = true;
+        card.AddCriterion("Works as requested");
+        card.SetCriterionChecked(0, true);
 
         Assert.That(card.CanComplete(), Is.True);
     }

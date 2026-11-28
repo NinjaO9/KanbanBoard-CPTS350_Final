@@ -36,10 +36,10 @@ public class MemberTests
     }
 
     /// <summary>
-    /// Tests that assigning a card to a member causes a member to lose capacity.
+    /// Tests that assignment tracks cards independently of active-status capacity.
     /// </summary>
     [Test]
-    public void TestAssigningCardTracksItAndConsumesCapacity()
+    public void TestAssigningCardTracksItBeforeCapacityIsUsed()
     {
         var first = new BugCard(this._creator, "First");
         var second = new BugCard(this._creator, "Second");
@@ -47,12 +47,12 @@ public class MemberTests
         this._member.AssignCard(first);
 
         Assert.That(this._member.AssignedCards, Is.EqualTo(new[] { first }));
-        Assert.That(() => this._member.AssignCard(second), Throws.Exception);
-        Assert.That(this._member.AssignedCards, Has.Count.EqualTo(1));
+        this._member.AssignCard(second);
+        Assert.That(this._member.AssignedCards, Has.Count.EqualTo(2));
     }
 
     /// <summary>
-    /// Tests that removing an assigned card from a member recovers capacity.
+    /// Tests that removing an assigned card updates assignment bookkeeping.
     /// </summary>
     [Test]
     public void RemovingAssignedCardRestoresCapacity()
@@ -69,10 +69,10 @@ public class MemberTests
     }
 
     /// <summary>
-    /// Tests that a card that does not affect capacity can be added when the user has a full capacity.
+    /// Tests that a personal card can be assigned alongside a software card.
     /// </summary>
     [Test]
-    public void TestNonCapacityCardCanBeAssignedWhenCapacityIsFull()
+    public void TestPersonalCardCanBeAssignedAlongsideSoftwareCard()
     {
         this._member.AssignCard(new BugCard(this._creator, "Bug"));
         var chore = new ChoreCard(this._creator, "Chore");
@@ -104,8 +104,9 @@ public class MemberTests
         var board = new Board(new SoftwareProjectTemplate(), this._creator, "Sprint");
         var card = new BugCard(this._creator, "Bug") { Status = new CardStatus("Backlog") };
         board.AddCard(card);
+        board.AddMember(this._member);
 
-        this._member.AssignCard(card);
+        board.AssignCard(card, this._member, this._creator);
 
         Assert.Multiple(() =>
         {
