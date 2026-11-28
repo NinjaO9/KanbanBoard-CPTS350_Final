@@ -25,6 +25,7 @@ public class PersonalProjectTemplate : BoardTemplate
         this.SupportedBoardStatuses = new List<CardStatus>
         {
             new CardStatus("To Do"),
+            new CardStatus("Planning"),
             new CardStatus("In Progress"),
             new CardStatus("Done"),
         };
@@ -34,14 +35,16 @@ public class PersonalProjectTemplate : BoardTemplate
     public override bool EnforcesCapacity { get; } = false;
 
     /// <inheritdoc/>
+    public override bool AllowsAdditionalMembers => false;
+
+    /// <inheritdoc/>
     public override IReadOnlyList<Type> SupportedCardTypes { get; }
 
     /// <inheritdoc/>
     public override IReadOnlyList<CardStatus> SupportedBoardStatuses { get; }
 
     /// <inheritdoc/>
-    public override void HandleCardChange(object? sender, EventArgs args)
-    {
-        return; // nothing needs to happen here.
-    }
+    public override IReadOnlyList<CardStatus> GetStatusPath(Card card) => card is FunCard
+        ? new[] { this.SupportedBoardStatuses[0], this.SupportedBoardStatuses[1], this.SupportedBoardStatuses[3] } 
+        : new[] { this.SupportedBoardStatuses[0], this.SupportedBoardStatuses[2], this.SupportedBoardStatuses[3] };
 }

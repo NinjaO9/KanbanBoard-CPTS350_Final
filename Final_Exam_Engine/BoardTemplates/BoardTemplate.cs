@@ -2,6 +2,8 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using Final_Exam_Engine.Cards;
+
 namespace Final_Exam_Engine.BoardTemplates;
 
 /// <summary>
@@ -30,9 +32,9 @@ public abstract class BoardTemplate
     public virtual bool EnforcesCapacity => true;
 
     /// <summary>
-    /// This template's special reaction to when a card changes.
+    /// Gets the statuses a particular card type may use in order.
     /// </summary>
-    /// <param name="sender">The sender of the change.</param>
-    /// <param name="args">Arguments of the change.</param>
-    public abstract void HandleCardChange(object? sender, EventArgs args);
+    /// <returns>List of statuses a card type will use.</returns>
+    /// <param name="card">Card to get the status path of.</param>
+    public virtual IReadOnlyList<CardStatus> GetStatusPath(Card card) => this.SupportedBoardStatuses;
 }
