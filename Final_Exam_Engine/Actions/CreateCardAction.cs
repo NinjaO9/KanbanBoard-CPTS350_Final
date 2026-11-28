@@ -7,7 +7,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Engine.Actions;
 
 /// <summary>Creates a card with undo support.</summary>
-internal sealed class CreateCardAction : IUndoableAction
+public sealed class CreateCardAction : IUndoableAction
 {
     /// <summary>Tracks whether the action has run before.</summary>
     private bool _hasExecuted;

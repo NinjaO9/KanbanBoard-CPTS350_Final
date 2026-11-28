@@ -7,7 +7,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Engine.Actions;
 
 /// <summary>Changes a card subscription with undo support.</summary>
-internal sealed class WatchCardAction : IUndoableAction
+public sealed class WatchCardAction : IUndoableAction
 {
     /// <summary>Tracks whether the action has run before.</summary>
     private bool _hasExecuted;

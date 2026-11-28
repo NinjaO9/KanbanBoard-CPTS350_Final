@@ -7,7 +7,7 @@ namespace Final_Exam_Engine.Actions;
 /// <summary>
 /// Creates a board with undo support.
 /// </summary>
-internal sealed class CreateBoardAction : IUndoableAction
+public sealed class CreateBoardAction : IUndoableAction
 {
     /// <summary>
     /// Tracks whether the action has run before.'

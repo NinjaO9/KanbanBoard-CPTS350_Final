@@ -7,7 +7,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Engine.Actions;
 
 /// <summary>Moves a card and captures resulting workflow changes.</summary>
-internal sealed class MoveCardAction : IUndoableAction
+public sealed class MoveCardAction : IUndoableAction
 {
     /// <summary>Workflow changes caused by the move.</summary>
     private WorkflowChange? _change;

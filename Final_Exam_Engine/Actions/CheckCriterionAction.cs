@@ -7,7 +7,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Engine.Actions;
 
 /// <summary>Changes a feature criterion with undo support.</summary>
-internal sealed class CheckCriterionAction : IUndoableAction
+public sealed class CheckCriterionAction : IUndoableAction
 {
     /// <summary>The criterion value before this action.</summary>
     private bool? _previous;

@@ -7,7 +7,7 @@ using Final_Exam_Engine.Cards;
 namespace Final_Exam_Engine.Actions;
 
 /// <summary>Verifies a bug with undo support.</summary>
-internal sealed class VerifyBugAction : IUndoableAction
+public sealed class VerifyBugAction : IUndoableAction
 {
     /// <summary>The verifier before this action.</summary>
     private Member? _previousVerifier;
