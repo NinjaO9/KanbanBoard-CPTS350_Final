@@ -2,6 +2,9 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using Final_Exam_Engine.CardEditDetails;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
+
 namespace Final_Exam_Engine.Cards;
 
 /// <summary>
@@ -64,9 +67,60 @@ public class FeatureCard : Card
         this.OnPropertyChanged(nameof(this.Criteria));
     }
 
+    /// <summary>Replaces the feature's criteria.</summary>
+    /// <param name="criteria">New criterion values.</param>
+    public void ReplaceCriteria(IReadOnlyList<AcceptanceCriterionDetails> criteria)
+    {
+        if (this.Status?.Status == "Done")
+        {
+            throw new InvalidOperationException("Cannot edit a completed card.");
+        }
+
+        if (criteria.Count == 0 || criteria.Any(criterion => string.IsNullOrWhiteSpace(criterion.Text)))
+        {
+            throw new ArgumentException("A feature needs criteria with text.", nameof(criteria));
+        }
+
+        this._criteria.Clear();
+        foreach (var criterion in criteria)
+        {
+            this._criteria.Add(new AcceptanceCriterion(criterion.Text) { IsChecked = criterion.IsChecked });
+        }
+
+        this.OnPropertyChanged(nameof(this.Criteria));
+    }
+
     /// <inheritdoc/>
     public override bool CanComplete()
     {
         return this._criteria.Count > 0 && this._criteria.All(criterion => criterion.IsChecked);
+    }
+
+    /// <inheritdoc />
+    public override CardEditData CaptureEditDetails() => new FeatureCardEditDetails(
+        this.Title,
+        this.Description,
+        this.DueDate,
+        this.Criteria.Select(criterion => new AcceptanceCriterionDetails(criterion.Text, criterion.IsChecked)).ToArray());
+
+    /// <inheritdoc />
+    protected override void ValidateEditDetails(CardEditData details)
+    {
+        if (details is not FeatureCardEditDetails feature ||
+            feature.AcceptanceCriteria is not { Count: > 0 } ||
+            feature.AcceptanceCriteria.Any(criterion => criterion is null || string.IsNullOrWhiteSpace(criterion.Text)))
+        {
+            throw new ArgumentException("A feature needs criteria with text.", nameof(details));
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void ApplyTypeEditDetails(CardEditData details)
+    {
+        var criteria = ((FeatureCardEditDetails)details).AcceptanceCriteria!;
+        if (!this.Criteria.Select(criterion => new AcceptanceCriterionDetails(criterion.Text, criterion.IsChecked)).SequenceEqual(criteria))
+        {
+            this.ReplaceCriteria(criteria);
+        }
     }
 }

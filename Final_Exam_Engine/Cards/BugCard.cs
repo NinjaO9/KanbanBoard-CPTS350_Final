@@ -2,6 +2,9 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using Final_Exam_Engine.CardEditDetails;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
+
 namespace Final_Exam_Engine.Cards;
 
 /// <summary>
@@ -54,6 +57,9 @@ public class BugCard : Card
         return this.Verifier != null && this.Verifier != this.Assignee;
     }
 
+    /// <inheritdoc />
+    public override CardEditData CaptureEditDetails() => new BugCardEditDetails(this.Title, this.Description, this.DueDate, this.Severity);
+
     /// <summary>
     /// Verifies that the bug has been fixed.
     /// </summary>
@@ -67,4 +73,16 @@ public class BugCard : Card
 
         this.Verifier = member;
     }
+
+    /// <inheritdoc />
+    protected override void ValidateEditDetails(CardEditData details)
+    {
+        if (details is not BugCardEditDetails bug || !Enum.IsDefined(bug.Severity))
+        {
+            throw new ArgumentException("Edit values do not match the bug card.", nameof(details));
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void ApplyTypeEditDetails(CardEditData details) => this.Severity = ((BugCardEditDetails)details).Severity;
 }

@@ -2,6 +2,9 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using Final_Exam_Engine.CardEditDetails;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
+
 namespace Final_Exam_Engine.Cards;
 
 /// <summary>
@@ -36,4 +39,24 @@ public class ChoreCard : Card
         get => this._recurrenceDays;
         set => this.SetField(ref this._recurrenceDays, value);
     }
+
+    /// <inheritdoc />
+    public override CardEditData CaptureEditDetails() => new ChoreCardEditDetails(this.Title, this.Description, this.DueDate, this.RecurrenceDays);
+
+    /// <inheritdoc />
+    protected override void ValidateEditDetails(CardEditData details)
+    {
+        if (details is not ChoreCardEditDetails chore)
+        {
+            throw new ArgumentException("Edit values do not match the chore card.", nameof(details));
+        }
+
+        if (chore.RecurrenceDays is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(details), "Recurrence must be a positive number of days.");
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void ApplyTypeEditDetails(CardEditData details) => this.RecurrenceDays = ((ChoreCardEditDetails)details).RecurrenceDays;
 }

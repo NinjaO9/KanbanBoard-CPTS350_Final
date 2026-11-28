@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
 
 namespace Final_Exam_Engine.Cards;
 
@@ -180,6 +181,31 @@ public abstract class Card : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>Captures editable content without workflow state.</summary>
+    /// <returns>An independent edit value.</returns>
+    public abstract CardEditData CaptureEditDetails();
+
+    /// <summary>Validates and applies editable content.</summary>
+    /// <param name="details">Replacement content.</param>
+    public void ApplyEditDetails(CardEditData details)
+    {
+        if (this.Status?.Status == "Done")
+        {
+            throw new InvalidOperationException("Completed cards cannot be edited.");
+        }
+
+        if (string.IsNullOrWhiteSpace(details.Title) || details.Description is null)
+        {
+            throw new ArgumentException("A card needs a title and description.", nameof(details));
+        }
+
+        this.ValidateEditDetails(details);
+        this.Title = details.Title;
+        this.Description = details.Description;
+        this.DueDate = details.DueDate;
+        this.ApplyTypeEditDetails(details);
+    }
+
     /// <summary>
     /// Adds a card as a dependency of this card.
     /// </summary>
@@ -199,6 +225,14 @@ public abstract class Card : INotifyPropertyChanged
     /// </summary>
     /// <param name="card">The passed card gets removed as a dependency.</param>
     public void RemoveDependency(Card card) => this._dependencies.Remove(card);
+
+    /// <summary>Validates fields owned by this card type before any changes.</summary>
+    /// <param name="details">Replacement content.</param>
+    protected abstract void ValidateEditDetails(CardEditData details);
+
+    /// <summary>Applies fields owned by this card type.</summary>
+    /// <param name="details">Validated replacement content.</param>
+    protected abstract void ApplyTypeEditDetails(CardEditData details);
 
     /// <summary>
     /// Action to be completed when a property is changed.
