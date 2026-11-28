@@ -4,6 +4,7 @@
 
 using Final_Exam_Engine.Actions;
 using Final_Exam_Engine.Cards;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
 
 namespace Final_Exam_Engine;
 
@@ -213,10 +214,29 @@ public class ApplicationController
         this.ExecuteAndRecord(new WatchCardAction(this._currentBoard, card, this._currentMember, watch: false));
     }
 
-    /// <summary>Placeholder for card editing.</summary>
-    public void EditCard()
+    /// <summary>Edits the selected board's card content.</summary>
+    /// <param name="card">Card to edit.</param>
+    /// <param name="details">Replacement editable values.</param>
+    public void EditCard(Card card, CardEditData details)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(details);
+        if (this._currentBoard is null || this._currentMember is null ||
+            !this._currentBoard.Cards.Contains(card) ||
+            (this._currentMember != this._currentBoard.Owner && !this._currentBoard.Members.Contains(this._currentMember)))
+        {
+            throw new InvalidOperationException("Select an accessible board containing the card first.");
+        }
+
+        if (card.Status?.Status == "Done")
+        {
+            throw new InvalidOperationException("Completed cards cannot be edited.");
+        }
+
+        var action = new EditCardAction(this._currentBoard, card, details, this._currentMember);
+        if (action.HasChanges)
+        {
+            this.ExecuteAndRecord(action);
+        }
     }
 
     /// <summary>Placeholder for card deletion.</summary>
