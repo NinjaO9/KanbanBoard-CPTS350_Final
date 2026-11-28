@@ -15,9 +15,19 @@ namespace Final_Exam_Engine;
 public class Board : INotifyPropertyChanged
 {
     /// <summary>
+    /// Storage of pending moves for a card.
+    /// </summary>
+    private readonly Dictionary<Card, (CardStatus Target, Member Actor)> _pendingMoves = [];
+
+    /// <summary>
     /// Template that this board follows.
     /// </summary>
     private readonly BoardTemplate _boardTemplate;
+
+    /// <summary>
+    /// Checks if there is currently a wait being processed.
+    /// </summary>
+    private bool _processingWaiting;
 
     /// <summary>
     /// Name of the board.
@@ -77,11 +87,42 @@ public class Board : INotifyPropertyChanged
     public List<Member> Members { get; } = [];
 
     /// <summary>
+    /// Gets the supported statuses of a card.
+    /// </summary>
+    /// <param name="card">Card to check available statuses.</param>
+    /// <returns>List of card statuses.</returns>
+    public IReadOnlyList<CardStatus> GetCardStatusPath(Card card)
+    {
+        this.RequireCard(card);
+        return this._boardTemplate.GetStatusPath(card);
+    }
+
+    /// <summary>
+    /// Gets the owner (creator) of the board.
+    /// </summary>
+    public Member Owner { get; }
+
+    /// <summary>
+    /// Gets members that also work on the board.
+    /// </summary>
+    public List<Member> Members { get; } = [];
+
+    /// <summary>
     /// Adds a member to the worker list.
     /// </summary>
     /// <param name="member">Member that is being added to the board team.</param>
     public void AddMember(Member member)
     {
+        if (!this._boardTemplate.AllowsAdditionalMembers || member == this.Owner)
+        {
+            throw new InvalidOperationException("This member cannot be added to the board.");
+        }
+
+        if (this.Members.Contains(member))
+        {
+            return;
+        }
+
         this.Members.Add(member);
         throw new NotImplementedException();
     }
@@ -116,7 +157,23 @@ public class Board : INotifyPropertyChanged
             throw new NotSupportedException($"Card type not supported by {this.GetType().Name}");
         }
 
-        card.PropertyChanged += this.OnCardPropertyChanged;
+        if (this.Cards.Contains(card))
+        {
+            throw new InvalidOperationException("Card is already on this board.");
+        }
+
+        var path = this._boardTemplate.GetStatusPath(card);
+        if (card.Status is not null && !path.Contains(card.Status))
+        {
+            throw new InvalidOperationException("Card status is not allowed by this board template.");
+        }
+
+        if (!this._boardTemplate.AllowsAdditionalMembers && card.Assignee is not null && card.Assignee != this.Owner)
+        {
+            throw new InvalidOperationException("Personal cards must belong to the board owner.");
+        }
+
+        card.Status = path[0];
         this.Cards.Add(card);
         card.Creator.WatchCard(card);
         if (!this._boardTemplate.AllowsAdditionalMembers)
