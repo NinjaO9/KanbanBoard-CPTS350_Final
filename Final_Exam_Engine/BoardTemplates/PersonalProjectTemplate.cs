@@ -45,6 +45,6 @@ public class PersonalProjectTemplate : BoardTemplate
 
     /// <inheritdoc/>
     public override IReadOnlyList<CardStatus> GetStatusPath(Card card) => card is FunCard
-        ? new[] { this.SupportedBoardStatuses[0], this.SupportedBoardStatuses[1], this.SupportedBoardStatuses[3] } 
+        ? new[] { this.SupportedBoardStatuses[0], this.SupportedBoardStatuses[1], this.SupportedBoardStatuses[3] }
         : new[] { this.SupportedBoardStatuses[0], this.SupportedBoardStatuses[2], this.SupportedBoardStatuses[3] };
 }
