@@ -55,7 +55,7 @@ public class MemberTests
     /// Tests that removing an assigned card updates assignment bookkeeping.
     /// </summary>
     [Test]
-    public void RemovingAssignedCardRestoresCapacity()
+    public void TestRemovingAssignedCardRestoresCapacity()
     {
         var first = new BugCard(this._creator, "First");
         var second = new BugCard(this._creator, "Second");
@@ -138,7 +138,7 @@ public class MemberTests
     /// Tests that a member stopping watching a card does not affect the card.
     /// </summary>
     [Test]
-    public void StoppingWatchAllowsFutureChanges()
+    public void TestStoppingWatchAllowsFutureChanges()
     {
         var card = new BugCard(this._creator, "Before");
         var notifications = new List<Card>();

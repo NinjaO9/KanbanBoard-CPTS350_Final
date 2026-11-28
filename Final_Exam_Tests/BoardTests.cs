@@ -71,7 +71,7 @@ public class BoardTests
 
     /// <summary>Checks that board changes notify the owner and board members.</summary>
     [Test]
-    public void BoardChangeNotifiesOwnerAndMembers()
+    public void TestBoardChangeNotifiesOwnerAndMembers()
     {
         var board = new Board(new SoftwareProjectTemplate(), this._owner, "Sprint");
         var member = new Member("member", "member@example.com", "hash");

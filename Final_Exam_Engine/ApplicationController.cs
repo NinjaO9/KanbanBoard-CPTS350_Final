@@ -74,23 +74,6 @@ public class ApplicationController
         throw new NotImplementedException();
     }
 
-    /// <summary>Creates a card of the selected type with default details.</summary>
-    /// <param name="typeName">Card type to create.</param>
-    public void CreateCard(string typeName)
-    {
-        if (this._currentBoard == null)
-        {
-            throw new InvalidOperationException("There must be an active board to create a card.");
-        }
-
-        if (this._currentMember == null)
-        {
-            throw new InvalidOperationException("There must be an active member to create a card.");
-        }
-
-        this.CreateCard(typeName);
-    }
-
     /// <summary>Creates a card on the selected board.</summary>
     /// <param name="typeName">Card type to create.</param>
     /// <param name="title">Card title.</param>

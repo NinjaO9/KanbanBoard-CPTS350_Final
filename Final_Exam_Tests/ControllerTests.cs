@@ -22,26 +22,26 @@ public class ControllerTests
 
     /// <summary>Checks that card creation requires an active context.</summary>
     [Test]
-    public void CreatingCardRequiresActiveBoardAndMember()
+    public void TestCreatingCardRequiresActiveBoardAndMember()
     {
         var controller = new ApplicationController();
         Assert.That(controller.CanCreateCard(), Is.False);
-        Assert.Throws<InvalidOperationException>(() => controller.CreateCard("BugCard"));
+        Assert.Throws<InvalidOperationException>(() => controller.CreateCard("BugCard", "Bug", string.Empty));
 
         SetCurrentBoard(controller, new Board(new SoftwareProjectTemplate(), this._member, "Sprint"));
         Assert.That(controller.CanCreateCard(), Is.True);
-        Assert.Throws<InvalidOperationException>(() => controller.CreateCard("BugCard"));
+        Assert.Throws<InvalidOperationException>(() => controller.CreateCard("BugCard", "Bug", string.Empty));
     }
 
     /// <summary>Checks that card creation adds a supported type.</summary>
     [Test]
-    public void CreatingCardAddsSupportedTypeToCurrentBoard()
+    public void TestCreatingCardAddsSupportedTypeToCurrentBoard()
     {
         var board = new Board(new SoftwareProjectTemplate(), this._member, "Sprint");
         var controller = new ApplicationController { CurrentMember = this._member };
         SetCurrentBoard(controller, board);
 
-        controller.CreateCard("BugCard");
+        controller.CreateCard("BugCard", "Bug", string.Empty);
 
         Assert.Multiple(() =>
         {
@@ -53,7 +53,7 @@ public class ControllerTests
 
     /// <summary>Checks that card details are retained.</summary>
     [Test]
-    public void CreatingCardWithInformationKeepsRequestedTitleAndDescription()
+    public void TestCreatingCardWithInformationKeepsRequestedTitleAndDescription()
     {
         var board = new Board(new SoftwareProjectTemplate(), this._member, "Sprint");
         var controller = new ApplicationController { CurrentMember = this._member };
@@ -72,19 +72,19 @@ public class ControllerTests
 
     /// <summary>Checks that unsupported card types are rejected.</summary>
     [Test]
-    public void CreatingCardRejectsTypeOutsideCurrentBoardTemplate()
+    public void TestCreatingCardRejectsTypeOutsideCurrentBoardTemplate()
     {
         var board = new Board(new SoftwareProjectTemplate(), this._member, "Sprint");
         var controller = new ApplicationController { CurrentMember = this._member };
         SetCurrentBoard(controller, board);
 
-        Assert.Throws<NotSupportedException>(() => controller.CreateCard("FunCard"));
+        Assert.Throws<NotSupportedException>(() => controller.CreateCard("FunCard", "Fun", string.Empty));
         Assert.That(board.Cards, Is.Empty);
     }
 
     /// <summary>Checks card types exposed for the active board.</summary>
     [Test]
-    public void ControllerListsOnlyActiveBoardCardTypes()
+    public void TestControllerListsOnlyActiveBoardCardTypes()
     {
         var controller = new ApplicationController();
         Assert.That(controller.AvailableCardTypes, Is.Empty);
@@ -97,12 +97,12 @@ public class ControllerTests
 
     /// <summary>Checks undo and redo of card creation.</summary>
     [Test]
-    public void UndoAndRedoCardCreationRestoreBoardCards()
+    public void TestUndoAndRedoCardCreationRestoreBoardCards()
     {
         var board = new Board(new SoftwareProjectTemplate(), this._member, "Sprint");
         var controller = new ApplicationController { CurrentMember = this._member };
         SetCurrentBoard(controller, board);
-        controller.CreateCard("BugCard");
+        controller.CreateCard("BugCard", "Bug", string.Empty);
         var card = board.Cards.Single();
 
         controller.Undo();
@@ -114,7 +114,7 @@ public class ControllerTests
 
     /// <summary>Checks that board creation requires a member.</summary>
     [Test]
-    public void ControllerCreatesBoardOnlyForSignedInMember()
+    public void TestControllerCreatesBoardOnlyForSignedInMember()
     {
         var controller = new ApplicationController();
         Assert.That(controller.CanCreateBoard(), Is.False);
@@ -134,7 +134,7 @@ public class ControllerTests
 
     /// <summary>Checks rejection of an unknown board template.</summary>
     [Test]
-    public void UnknownTemplateDoesNotAddBoardToMember()
+    public void TestUnknownTemplateDoesNotAddBoardToMember()
     {
         var controller = new ApplicationController { CurrentMember = this._member };
         Assert.Throws<NotSupportedException>(() => controller.CreateBoard("Unknown", "Sprint"));
@@ -145,7 +145,7 @@ public class ControllerTests
     /// <param name="name">Invalid board name.</param>
     [TestCase("")]
     [TestCase("   ")]
-    public void BoardNameMustContainVisibleCharacters(string name)
+    public void TestBoardNameMustContainVisibleCharacters(string name)
     {
         var controller = new ApplicationController { CurrentMember = this._member };
 
@@ -155,7 +155,7 @@ public class ControllerTests
 
     /// <summary>Checks undo and redo of board creation.</summary>
     [Test]
-    public void UndoAndRedoBoardCreationRestoreOwnership()
+    public void TestUndoAndRedoBoardCreationRestoreOwnership()
     {
         var controller = new ApplicationController { CurrentMember = this._member };
         var board = controller.CreateBoard("SoftwareProjectTemplate", "Sprint");
