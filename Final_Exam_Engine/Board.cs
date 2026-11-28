@@ -118,6 +118,169 @@ public class Board : INotifyPropertyChanged
 
         card.PropertyChanged += this.OnCardPropertyChanged;
         this.Cards.Add(card);
+        card.Creator.WatchCard(card);
+        if (!this._boardTemplate.AllowsAdditionalMembers)
+        {
+            if (!this.Owner.AssignedCards.Contains(card))
+            {
+                this.Owner.AssignCard(card);
+            }
+        }
+
+        this.OnPropertyChanged(nameof(this.Cards));
+    }
+
+    /// <summary>
+    /// Assigns a card to a user.
+    /// </summary>
+    /// <param name="card">Card to assign.</param>
+    /// <param name="assignee">The member being assigned.</param>
+    /// <param name="actor">Member that assigned the card.</param>
+    /// <exception cref="InvalidOperationException">An invalid state exists when assigning a card.</exception>
+    public void AssignCard(Card card, Member assignee, Member actor)
+    {
+        this.RequireCard(card);
+        if (card.Status?.Status == "Done")
+        {
+            throw new InvalidOperationException("Completed cards cannot be reassigned.");
+        }
+
+        if (actor != this.Owner && !this.Members.Contains(actor))
+        {
+            throw new InvalidOperationException("Only board members can assign cards.");
+        }
+
+        if (assignee != this.Owner && !this.Members.Contains(assignee))
+        {
+            throw new InvalidOperationException("Assignee must belong to the board.");
+        }
+
+        if (!this._boardTemplate.AllowsAdditionalMembers && assignee != this.Owner)
+        {
+            throw new InvalidOperationException("Personal cards belong to the board owner.");
+        }
+
+        if (card.Assignee == assignee)
+        {
+            return;
+        }
+
+        var previousAssignee = card.Assignee;
+        this.ChangeAssignee(card, assignee);
+        this.NotifyMembers(actor, $"Assigned '{card.Title}' to {assignee.Username}");
+        if (card.Status?.Status == "Backlog")
+        {
+            this.MoveCard(card, this._boardTemplate.GetStatusPath(card)[1], actor);
+        }
+
+        if (previousAssignee is not null)
+        {
+            foreach (var board in previousAssignee.Boards)
+            {
+                board.ProcessWaitingCards();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Moves the card along the board.
+    /// </summary>
+    /// <param name="card">Card to move.</param>
+    /// <param name="target">Target status.</param>
+    /// <param name="actor">Member moving the card.</param>
+    /// <exception cref="InvalidOperationException">Invalid state found.</exception>
+    public void MoveCard(Card card, CardStatus target, Member actor)
+    {
+        this.RequireCard(card);
+        if (actor != this.Owner && actor != card.Assignee)
+        {
+            throw new InvalidOperationException("Only the assignee or board owner can move this card.");
+        }
+
+        var path = this._boardTemplate.GetStatusPath(card);
+        var currentIndex = path.ToList().IndexOf(card.Status!);
+        var targetIndex = path.ToList().IndexOf(target);
+        if (currentIndex < 0 || targetIndex < 0 || (targetIndex > currentIndex && targetIndex != currentIndex + 1) || targetIndex == currentIndex)
+        {
+            throw new InvalidOperationException("Card may move forward one status or back to an earlier status.");
+        }
+
+        if (target.Status == "Assigned" && card.Assignee is null)
+        {
+            throw new InvalidOperationException("A card needs an assignee before entering Assigned.");
+        }
+
+        if (target.Status == "Done" && !card.CanComplete())
+        {
+            throw new InvalidOperationException("This card has not met its completion requirements.");
+        }
+
+        if (this.IsBlocked(card, target))
+        {
+            if (this._pendingMoves.TryGetValue(card, out var pending) && pending.Target == target)
+            {
+                throw new InvalidOperationException("Card is already waiting for that move.");
+            }
+
+            this._pendingMoves[card] = (target, actor);
+            card.IsWaiting = true;
+            this.NotifyMembers(actor, $"'{card.Title}' is waiting to move to {target.Status}");
+            return;
+        }
+
+        this._pendingMoves.Remove(card);
+        card.IsWaiting = false;
+        card.Status = target;
+        this.NotifyMembers(actor, $"Moved '{card.Title}' to {target.Status}");
+        if (target.Status == "Done")
+        {
+            this.CreateRecurringCopy(card, actor);
+        }
+
+        foreach (var board in card.Assignee?.Boards ?? [this])
+        {
+            board.ProcessWaitingCards();
+        }
+
+        this.ProcessWaitingCards();
+    }
+
+    /// <summary>
+    /// Checks the criterion of a card.
+    /// </summary>
+    /// <param name="card">Card to check.</param>
+    /// <param name="index">Index of thr criteria to check.</param>
+    /// <param name="isChecked">New check status for the criterion.</param>
+    /// <param name="actor">Member doing the action.</param>
+    /// <exception cref="InvalidOperationException">Invalid state.</exception>
+    public void CheckCriterion(FeatureCard card, int index, bool isChecked, Member actor)
+    {
+        this.RequireCard(card);
+        if (actor != this.Owner && actor != card.Assignee)
+        {
+            throw new InvalidOperationException("Only the owner or assignee can update criteria.");
+        }
+
+        card.SetCriterionChecked(index, isChecked);
+        this.NotifyMembers(actor, $"Updated acceptance criterion on '{card.Title}'");
+    }
+
+    /// <summary>
+    /// Verifies a bug for a card.
+    /// </summary>
+    /// <param name="card">Card to verify bug for.</param>
+    /// <param name="actor">member completing action.</param>
+    /// <exception cref="InvalidOperationException">Invalid state.</exception>
+    public void VerifyBug(BugCard card, Member actor)
+    {
+        this.RequireCard(card);
+        if (actor != this.Owner && !this.Members.Contains(actor))
+        {
+            throw new InvalidOperationException("Only a board member can verify a bug.");
+        }
+
+        card.Verify(actor);
+        this.NotifyMembers(actor, $"Verified '{card.Title}'");
     }
 
     /// <summary>
