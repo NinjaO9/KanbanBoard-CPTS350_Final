@@ -1,3 +1,7 @@
+// <copyright file="BoardTests.cs" company="David Montes ID: 11876023">
+// Copyright (c) David Montes ID: 11876023. All rights reserved.
+// </copyright>
+
 using Final_Exam_Engine;
 using Final_Exam_Engine.BoardTemplates;
 using Final_Exam_Engine.Cards;

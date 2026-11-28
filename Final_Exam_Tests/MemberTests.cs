@@ -170,7 +170,7 @@ public class MemberTests
     /// Tests that a card that has been assigned cannot be unwatched.
     /// </summary>
     [Test]
-    public void AssignedCardCannotBeUnwatched()
+    public void TestAssignedCardCannotBeUnwatched()
     {
         var card = new BugCard(this._creator, "Bug");
         this._member.AssignCard(card);
@@ -182,7 +182,7 @@ public class MemberTests
     /// Tests that a member can add and remove boards from themselves.
     /// </summary>
     [Test]
-    public void MemberCanAddAndRemoveBoard()
+    public void TestMemberCanAddAndRemoveBoard()
     {
         var board = new Board(new PersonalProjectTemplate(), this._member, "Home");
 
