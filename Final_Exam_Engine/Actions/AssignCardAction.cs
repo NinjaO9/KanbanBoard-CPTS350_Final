@@ -12,7 +12,7 @@ namespace Final_Exam_Engine.Actions;
 public sealed class AssignCardAction : IUndoableAction
 {
     /// <summary>Workflow changes caused by the assignment.</summary>
-    private MovementChange? _change;
+    private WorkflowChange? _change;
 
     /// <summary>The assignee before this action.</summary>
     private Member? _previousAssignee;
@@ -68,9 +68,9 @@ public sealed class AssignCardAction : IUndoableAction
         {
             this._previousAssignee = this._card.Assignee;
             this._assigneeWasWatching = this._assignee.IsSubscribedTo(this._card);
-            var before = MovementChange.CaptureBoards(this._affectedBoards);
+            var before = WorkflowChange.CaptureBoards(this._affectedBoards);
             this._board.AssignCard(this._card, this._assignee, this._actor);
-            this._change = MovementChange.Between(before, MovementChange.CaptureBoards(this._affectedBoards));
+            this._change = WorkflowChange.Between(before, WorkflowChange.CaptureBoards(this._affectedBoards));
         }
         else
         {

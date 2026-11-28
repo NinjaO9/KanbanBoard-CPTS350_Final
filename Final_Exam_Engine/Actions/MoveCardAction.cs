@@ -10,7 +10,7 @@ namespace Final_Exam_Engine.Actions;
 internal sealed class MoveCardAction : IUndoableAction
 {
     /// <summary>Workflow changes caused by the move.</summary>
-    private MovementChange? _change;
+    private WorkflowChange? _change;
 
     /// <summary>Board containing the card.</summary>
     private Board _board;
@@ -47,9 +47,9 @@ internal sealed class MoveCardAction : IUndoableAction
     {
         if (this._change is null)
         {
-            var before = MovementChange.CaptureBoards(this._affectedBoards);
+            var before = WorkflowChange.CaptureBoards(this._affectedBoards);
             this._board.MoveCard(this._card, this._target, this._actor);
-            this._change = MovementChange.Between(before, MovementChange.CaptureBoards(this._affectedBoards));
+            this._change = WorkflowChange.Between(before, WorkflowChange.CaptureBoards(this._affectedBoards));
         }
         else
         {
