@@ -3,7 +3,9 @@
 // </copyright>
 
 using Final_Exam_Engine;
+using Final_Exam_Engine.CardEditDetails;
 using Final_Exam_Engine.Cards;
+using CardEditData = Final_Exam_Engine.CardEditDetails.CardEditDetails;
 
 namespace Final_Exam_Tests;
 
@@ -24,7 +26,7 @@ public class CardEditActionTests
 
         controller.EditCard(
             card,
-            CardEditDetails.FromCard(card) with
+            CardEditData.FromCard(card) with
         {
             Title = "After",
             Description = "New description",
@@ -61,7 +63,7 @@ public class CardEditActionTests
         var software = controller.CreateBoard("SoftwareProjectTemplate", "Sprint");
         controller.SelectBoard(software);
         var bug = (BugCard)controller.CreateCard("BugCard", "Bug", string.Empty);
-        controller.EditCard(bug, CardEditDetails.FromCard(bug) with { Severity = BugSeverity.Critical });
+        controller.EditCard(bug, (BugCardEditDetails)CardEditData.FromCard(bug) with { Severity = BugSeverity.Critical });
         Assert.That(bug.Severity, Is.EqualTo(BugSeverity.Critical));
         controller.Undo();
         Assert.That(bug.Severity, Is.EqualTo(BugSeverity.Medium));
@@ -70,8 +72,8 @@ public class CardEditActionTests
         controller.SelectBoard(personal);
         var fun = (FunCard)controller.CreateCard("FunCard", "Movie", string.Empty);
         var chore = (ChoreCard)controller.CreateCard("ChoreCard", "Laundry", string.Empty);
-        controller.EditCard(fun, CardEditDetails.FromCard(fun) with { RecurrenceDays = 7 });
-        controller.EditCard(chore, CardEditDetails.FromCard(chore) with { RecurrenceDays = 14 });
+        controller.EditCard(fun, (FunCardEditDetails)CardEditData.FromCard(fun) with { RecurrenceDays = 7 });
+        controller.EditCard(chore, (ChoreCardEditDetails)CardEditData.FromCard(chore) with { RecurrenceDays = 14 });
         Assert.That(fun.RecurrenceDays, Is.EqualTo(7));
         Assert.That(chore.RecurrenceDays, Is.EqualTo(14));
         controller.Undo();
@@ -92,7 +94,7 @@ public class CardEditActionTests
 
         controller.EditCard(
             feature,
-            CardEditDetails.FromCard(feature) with
+            (FeatureCardEditDetails)CardEditData.FromCard(feature) with
         {
             AcceptanceCriteria =
             [
@@ -120,18 +122,22 @@ public class CardEditActionTests
         controller.SelectBoard(board);
         var bug = (BugCard)controller.CreateCard("BugCard", "Before", string.Empty);
 
-        var invalidEdit = CardEditDetails.FromCard(bug) with
+        var invalidEdit = (BugCardEditDetails)CardEditData.FromCard(bug) with
         {
             Title = "After",
-            Severity = null,
+            Severity = (BugSeverity)999,
         };
         Assert.That(() => controller.EditCard(bug, invalidEdit), Throws.ArgumentException);
         Assert.That(bug.Title, Is.EqualTo("Before"));
 
+        var wrongType = new FunCardEditDetails("After", string.Empty, null, null);
+        Assert.That(() => controller.EditCard(bug, wrongType), Throws.ArgumentException);
+        Assert.That(bug.Title, Is.EqualTo("Before"));
+
         bug.Status = new CardStatus("Done");
-        var completedEdit = CardEditDetails.FromCard(bug) with { Title = "After" };
+        var completedEdit = CardEditData.FromCard(bug) with { Title = "After" };
         Assert.That(() => controller.EditCard(bug, completedEdit), Throws.InvalidOperationException);
-        Assert.That(() => controller.EditCard(bug, CardEditDetails.FromCard(bug)), Throws.InvalidOperationException);
+        Assert.That(() => controller.EditCard(bug, CardEditData.FromCard(bug)), Throws.InvalidOperationException);
         Assert.That(bug.Title, Is.EqualTo("Before"));
     }
 
@@ -145,7 +151,7 @@ public class CardEditActionTests
         controller.SelectBoard(board);
         var card = controller.CreateCard("BugCard", "Bug", string.Empty);
 
-        controller.EditCard(card, CardEditDetails.FromCard(card));
+        controller.EditCard(card, CardEditData.FromCard(card));
         controller.Undo();
 
         Assert.That(board.Cards, Does.Not.Contain(card));
