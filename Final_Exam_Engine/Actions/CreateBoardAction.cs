@@ -44,7 +44,7 @@ internal sealed class CreateBoardAction : IUndoableAction
         }
 
         this._owner.AddBoard(this._board);
-        this._board.RecordActivity(this._owner, this._hasExecuted ? "Redid board creation" : "Created board");
+        this._board.NotifyMembers(this._owner, this._hasExecuted ? "Redid board creation" : "Created board");
         this._hasExecuted = true;
     }
 
@@ -57,6 +57,6 @@ internal sealed class CreateBoardAction : IUndoableAction
         }
 
         this._owner.RemoveBoard(this._board);
-        this._board.RecordActivity(this._owner, "Undid board creation");
+        this._board.NotifyMembers(this._owner, "Undid board creation");
     }
 }

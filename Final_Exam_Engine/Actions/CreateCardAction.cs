@@ -36,7 +36,7 @@ internal sealed class CreateCardAction : IUndoableAction
     public void Execute()
     {
         this._board.AddCard(this._card);
-        this._board.RecordActivity(this._actor, this._hasExecuted ? $"Redid creation of '{this._card.Title}'" : $"Created card '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, this._hasExecuted ? $"Redid creation of '{this._card.Title}'" : $"Created card '{this._card.Title}'");
         this._hasExecuted = true;
     }
 
@@ -49,6 +49,6 @@ internal sealed class CreateCardAction : IUndoableAction
         }
 
         this._board.RemoveCard(this._card.Id);
-        this._board.RecordActivity(this._actor, $"Undid creation of '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, $"Undid creation of '{this._card.Title}'");
     }
 }

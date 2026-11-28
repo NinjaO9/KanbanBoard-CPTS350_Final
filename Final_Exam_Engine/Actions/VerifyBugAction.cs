@@ -48,7 +48,7 @@ internal sealed class VerifyBugAction : IUndoableAction
         {
             this.RequireVerifier(this._previousVerifier);
             this._card.Verify(this._actor);
-            this._board.RecordActivity(this._actor, $"Redid verification of '{this._card.Title}'");
+            this._board.NotifyMembers(this._actor, $"Redid verification of '{this._card.Title}'");
         }
     }
 
@@ -57,7 +57,7 @@ internal sealed class VerifyBugAction : IUndoableAction
     {
         this.RequireVerifier(this._actor);
         this._card.Verifier = this._previousVerifier;
-        this._board.RecordActivity(this._actor, $"Undid verification of '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, $"Undid verification of '{this._card.Title}'");
     }
 
     /// <summary>Checks that the verifier has not changed.</summary>

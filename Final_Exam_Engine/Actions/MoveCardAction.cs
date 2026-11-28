@@ -54,7 +54,7 @@ internal sealed class MoveCardAction : IUndoableAction
         else
         {
             this._change.Redo();
-            this._board.RecordActivity(this._actor, $"Redid move of '{this._card.Title}'");
+            this._board.NotifyMembers(this._actor, $"Redid move of '{this._card.Title}'");
         }
     }
 
@@ -62,6 +62,6 @@ internal sealed class MoveCardAction : IUndoableAction
     public void Undo()
     {
         this._change!.Undo();
-        this._board.RecordActivity(this._actor, $"Undid move of '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, $"Undid move of '{this._card.Title}'");
     }
 }

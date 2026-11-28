@@ -51,7 +51,7 @@ internal sealed class WatchCardAction : IUndoableAction
                 this._actor.UnwatchCard(this._card);
             }
 
-            this._board.RecordActivity(this._actor, this._watch ? $"Redid watch of '{this._card.Title}'" : $"Redid stop watching '{this._card.Title}'");
+            this._board.NotifyMembers(this._actor, this._watch ? $"Redid watch of '{this._card.Title}'" : $"Redid stop watching '{this._card.Title}'");
             return;
         }
 
@@ -64,7 +64,7 @@ internal sealed class WatchCardAction : IUndoableAction
             this._actor.UnwatchCard(this._card);
         }
 
-        this._board.RecordActivity(this._actor, this._watch ? $"Started watching '{this._card.Title}'" : $"Stopped watching '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, this._watch ? $"Started watching '{this._card.Title}'" : $"Stopped watching '{this._card.Title}'");
         this._hasExecuted = true;
     }
 
@@ -85,6 +85,6 @@ internal sealed class WatchCardAction : IUndoableAction
             this._actor.WatchCard(this._card);
         }
 
-        this._board.RecordActivity(this._actor, this._watch ? $"Undid watch of '{this._card.Title}'" : $"Undid stop watching '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, this._watch ? $"Undid watch of '{this._card.Title}'" : $"Undid stop watching '{this._card.Title}'");
     }
 }

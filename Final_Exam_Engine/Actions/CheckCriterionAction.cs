@@ -54,7 +54,7 @@ internal sealed class CheckCriterionAction : IUndoableAction
         {
             this.RequireCurrent(this._previous.Value);
             this._card.SetCriterionChecked(this._index, this._isChecked);
-            this._board.RecordActivity(this._actor, $"Redid criterion change on '{this._card.Title}'");
+            this._board.NotifyMembers(this._actor, $"Redid criterion change on '{this._card.Title}'");
         }
     }
 
@@ -63,7 +63,7 @@ internal sealed class CheckCriterionAction : IUndoableAction
     {
         this.RequireCurrent(this._isChecked);
         this._card.SetCriterionChecked(this._index, this._previous!.Value);
-        this._board.RecordActivity(this._actor, $"Undid criterion change on '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, $"Undid criterion change on '{this._card.Title}'");
     }
 
     /// <summary>Checks that the criterion has not changed.</summary>

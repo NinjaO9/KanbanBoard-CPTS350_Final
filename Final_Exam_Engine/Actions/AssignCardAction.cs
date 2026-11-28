@@ -78,7 +78,7 @@ public sealed class AssignCardAction : IUndoableAction
             this._change.ValidateRedo();
             this.ChangeAssignee(this._assignee);
             this._change.Redo();
-            this._board.RecordActivity(this._actor, $"Redid assignment of '{this._card.Title}'");
+            this._board.NotifyMembers(this._actor, $"Redid assignment of '{this._card.Title}'");
         }
     }
 
@@ -93,7 +93,7 @@ public sealed class AssignCardAction : IUndoableAction
             this._assignee.UnwatchCard(this._card);
         }
 
-        this._board.RecordActivity(this._actor, $"Undid assignment of '{this._card.Title}'");
+        this._board.NotifyMembers(this._actor, $"Undid assignment of '{this._card.Title}'");
     }
 
     /// <summary>Checks that the assignee has not changed.</summary>
