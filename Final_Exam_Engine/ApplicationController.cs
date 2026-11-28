@@ -246,6 +246,35 @@ public class ApplicationController
         return newBoard;
     }
 
+    /// <summary>Adds a member to the selected board.</summary>
+    /// <param name="member">Member to add.</param>
+    public void AddBoardMember(Member member)
+    {
+        if (this._currentBoard is null || this._currentMember is null || this._currentBoard.Owner != this._currentMember)
+        {
+            throw new InvalidOperationException("Only the selected board's owner can manage members.");
+        }
+
+        if (this._currentBoard.Members.Contains(member))
+        {
+            return;
+        }
+
+        this.ExecuteAndRecord(new AddBoardMemberAction(this._currentBoard, member, this._currentMember));
+    }
+
+    /// <summary>Removes a member from the selected board.</summary>
+    /// <param name="member">Member to remove.</param>
+    public void RemoveBoardMember(Member member)
+    {
+        if (this._currentBoard is null || this._currentMember is null || this._currentBoard.Owner != this._currentMember)
+        {
+            throw new InvalidOperationException("Only the selected board's owner can manage members.");
+        }
+
+        this.ExecuteAndRecord(new RemoveBoardMemberAction(this._currentBoard, member, this._currentMember));
+    }
+
     /// <summary>Selects a board the current member can access.</summary>
     /// <param name="board">Board to select, or null to clear the selection.</param>
     public void SelectBoard(Board? board)
