@@ -46,7 +46,6 @@ public class Board : INotifyPropertyChanged
         this.Owner = owner;
         this._name = name;
         this.Name = name;
-        this.PropertyChanged += this.OnCardPropertyChanged;
     }
 
     /// <inheritdoc/>
@@ -98,16 +97,6 @@ public class Board : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Gets the owner (creator) of the board.
-    /// </summary>
-    public Member Owner { get; }
-
-    /// <summary>
-    /// Gets members that also work on the board.
-    /// </summary>
-    public List<Member> Members { get; } = [];
-
-    /// <summary>
     /// Adds a member to the worker list.
     /// </summary>
     /// <param name="member">Member that is being added to the board team.</param>
@@ -124,7 +113,7 @@ public class Board : INotifyPropertyChanged
         }
 
         this.Members.Add(member);
-        throw new NotImplementedException();
+        member.AddBoard(this);
     }
 
     /// <summary>
@@ -140,10 +129,18 @@ public class Board : INotifyPropertyChanged
             throw new Exception("Member not found");
         }
 
-        this.Members.Remove(member);
+        if (this.Cards.Any(card => card.Assignee == member))
+        {
+            throw new InvalidOperationException("Cannot remove a member that is assigned cards.");
+        }
 
-        // other ops
-        throw new NotImplementedException();
+        foreach (var card in this.Cards)
+        {
+            member.UnwatchCard(card);
+        }
+
+        this.Members.Remove(member);
+        member.RemoveBoard(this);
     }
 
     /// <summary>
@@ -353,7 +350,110 @@ public class Board : INotifyPropertyChanged
         }
 
         this.Cards.Remove(card);
-        card.PropertyChanged -= this.OnCardPropertyChanged;
+        if (card.Assignee is { } assignee)
+        {
+            assignee.DetachCard(card);
+            card.Assignee = null;
+            foreach (var board in assignee.Boards)
+            {
+                board.ProcessWaitingCards();
+            }
+        }
+
+        foreach (var watcher in this.Members.Append(this.Owner).Append(card.Creator).Append(card.Assignee).OfType<Member>().Distinct())
+        {
+            watcher.UnwatchCard(card);
+        }
+
+        this._pendingMoves.Remove(card);
+        this.OnPropertyChanged(nameof(this.Cards));
+    }
+
+    /// <summary>
+    /// Adds a dependency between cards on this board.
+    /// </summary>
+    /// <param name="card">Dependent card.</param>
+    /// <param name="prerequisite">Card that must finish first.</param>
+    public void AddDependency(Card card, Card prerequisite)
+    {
+        this.RequireCard(card);
+        this.RequireCard(prerequisite);
+        if (card == prerequisite)
+        {
+            throw new InvalidOperationException("A card cannot depend on itself.");
+        }
+
+        card.AddDependency(prerequisite);
+    }
+
+    /// <summary>
+    /// Changes a card's assignee.
+    /// </summary>
+    /// <param name="card">Card to update.</param>
+    /// <param name="assignee">New assignee, if any.</param>
+    public void ChangeAssignee(Card card, Member? assignee)
+    {
+        this.RequireCard(card);
+        if (card.Status?.Status == "Done")
+        {
+            throw new InvalidOperationException("Completed cards cannot be reassigned.");
+        }
+
+        if (card.Assignee == assignee)
+        {
+            return;
+        }
+
+        card.Assignee?.RemoveCard(card);
+        assignee?.AssignCard(card);
+    }
+
+    /// <summary>
+    /// Upcoming moves for this board.
+    /// </summary>
+    /// <returns>Dictionary of upcoming moves.</returns>
+    public Dictionary<Card, (CardStatus Target, Member Actor)> CapturePendingMoves() => new(this._pendingMoves);
+
+    /// <summary>
+    /// Creates a new expected move for a card.
+    /// </summary>
+    /// <param name="card">Card to move.</param>
+    /// <param name="move">The target status and member that did the move.</param>
+    public void SetPendingMove(Card card, (CardStatus Target, Member Actor)? move)
+    {
+        if (move is null)
+        {
+            this._pendingMoves.Remove(card);
+        }
+        else
+        {
+            this._pendingMoves[card] = move.Value;
+        }
+    }
+
+    /// <summary>
+    /// Notifies the board owner and members of a change.
+    /// </summary>
+    /// <param name="actor">Member responsible for the change.</param>
+    /// <param name="description">Description of the change.</param>
+    public void NotifyMembers(Member actor, string description)
+    {
+        foreach (var member in this.Members.Append(this.Owner).Distinct())
+        {
+            member.NotifyBoardChanged(this, $"{actor.Username}: {description}");
+        }
+    }
+
+    /// <summary>
+    /// Removes a dependency between cards on this board.
+    /// </summary>
+    /// <param name="card">Dependent card.</param>
+    /// <param name="prerequisite">Dependency to remove.</param>
+    public void RemoveDependency(Card card, Card prerequisite)
+    {
+        this.RequireCard(card);
+        this.RequireCard(prerequisite);
+        card.RemoveDependency(prerequisite);
     }
 
     /// <summary>
@@ -386,12 +486,100 @@ public class Board : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Actions to complete when a property of the card is modified.
+    /// Checks capacity and unfinished dependencies.
     /// </summary>
-    /// <param name="sender">Sender of the call.</param>
-    /// <param name="e">Arguments supplied.</param>
-    private void OnCardPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    /// <param name="card">Card to check.</param>
+    /// <param name="target">Requested status.</param>
+    /// <returns>True when the move must wait.</returns>
+    private bool IsBlocked(Card card, CardStatus target)
     {
-        this._boardTemplate.HandleCardChange(sender, e);
+        if ((target.Status == "In Progress" || target.Status == "Done") &&
+            card.Dependencies.Any(dependency => dependency.Status?.Status != "Done"))
+        {
+            return true;
+        }
+
+        if ((target.Status == "Assigned" || target.Status == "In Progress") &&
+            card.CountsForCapacity && card.Assignee is not null)
+        {
+            var activeCount = card.Assignee.AssignedCards.Count(assigned =>
+                assigned != card && assigned.CountsForCapacity &&
+                (assigned.Status?.Status == "Assigned" || assigned.Status?.Status == "In Progress"));
+            if (activeCount >= card.Assignee.MaxCapacity)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Moves waiting cards when their blockers clear.
+    /// </summary>
+    private void ProcessWaitingCards()
+    {
+        if (this._processingWaiting)
+        {
+            return;
+        }
+
+        this._processingWaiting = true;
+        try
+        {
+            foreach (var card in this.Cards.Where(this._pendingMoves.ContainsKey).ToArray())
+            {
+                var (target, actor) = this._pendingMoves[card];
+                if (!this.IsBlocked(card, target) && (target.Status != "Done" || card.CanComplete()))
+                {
+                    this.MoveCard(card, target, actor);
+                }
+            }
+        }
+        finally
+        {
+            this._processingWaiting = false;
+        }
+    }
+
+    /// <summary>
+    /// Creates the next occurrence of a recurring card.
+    /// </summary>
+    /// <param name="card">Completed card.</param>
+    /// <param name="actor">Member who completed the card.</param>
+    private void CreateRecurringCopy(Card card, Member actor)
+    {
+        var days = card switch
+        {
+            FunCard fun => fun.RecurrenceDays,
+            ChoreCard chore => chore.RecurrenceDays,
+            _ => null,
+        };
+        if (days is null)
+        {
+            return;
+        }
+
+        Card copy = card switch
+        {
+            FunCard => new FunCard(card.Creator, card.Title, card.Description) { RecurrenceDays = days },
+            ChoreCard => new ChoreCard(card.Creator, card.Title, card.Description) { RecurrenceDays = days },
+            _ => throw new InvalidOperationException(),
+        };
+        copy.DueDate = card.DueDate?.AddDays(days.Value);
+        this.AddCard(copy);
+        this.NotifyMembers(actor, $"Created recurring copy of '{card.Title}'");
+    }
+
+    /// <summary>
+    /// Requires the card to belong to this board.
+    /// </summary>
+    /// <param name="card">Card to check.</param>
+    private void RequireCard(Card card)
+    {
+        if (!this.Cards.Contains(card))
+        {
+            throw new InvalidOperationException("Card does not belong to this board.");
+        }
     }
 }

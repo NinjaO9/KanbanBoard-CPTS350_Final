@@ -18,5 +18,4 @@ public interface IUndoableAction
     /// Undo the action.
     /// </summary>
     public void Undo();
-
 }
