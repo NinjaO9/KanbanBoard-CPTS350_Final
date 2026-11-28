@@ -13,6 +13,11 @@ namespace Final_Exam_Engine.Cards;
 public abstract class Card : INotifyPropertyChanged
 {
     /// <summary>
+    /// Dependencies of this card.
+    /// </summary>
+    private readonly List<Card> _dependencies = [];
+
+    /// <summary>
     /// Field for the due date of the card.
     /// </summary>
     private DateTime? _dueDate;
@@ -36,6 +41,11 @@ public abstract class Card : INotifyPropertyChanged
     /// Field for the status of this card.
     /// </summary>
     private CardStatus? _status;
+
+    /// <summary>
+    /// Flag for if card is waiting for assignment.
+    /// </summary>
+    private bool _isWaiting;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Card"/> class.
@@ -85,7 +95,7 @@ public abstract class Card : INotifyPropertyChanged
     /// <summary>
     /// Gets the dependencies that this card relies on.
     /// </summary>
-    public List<Card> Dependencies { get; private set; } = [];
+    public IReadOnlyList<Card> Dependencies => this._dependencies;
 
     /// <summary>
     /// Gets or sets the assignee of this card.
@@ -110,8 +120,43 @@ public abstract class Card : INotifyPropertyChanged
     /// </summary>
     public CardStatus? Status
     {
-        get => this._status;
-        set => this.SetField(ref this._status, value);
+        get
+        {
+            return this._status;
+        }
+
+        set
+        {
+            if (this._status == value)
+            {
+                return;
+            }
+
+            this._status = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether flag for if the card is waiting for assignment.
+    /// </summary>
+    public bool IsWaiting
+    {
+        get
+        {
+            return this._isWaiting;
+        }
+
+        set // SetField is not being u
+        {
+            if (this._isWaiting == value)
+            {
+                return;
+            }
+
+            this._isWaiting = value;
+            this.OnPropertyChanged();
+        }
     }
 
     /// <summary>
@@ -134,8 +179,19 @@ public abstract class Card : INotifyPropertyChanged
     /// <param name="card">Makes the passed card a dependency of this card.</param>
     public void AddDependency(Card card)
     {
-        this.Dependencies.Add(card);
+        if (this._dependencies.Contains(card))
+        {
+            throw new InvalidOperationException("Dependency already exists.");
+        }
+
+        this._dependencies.Add(card);
     }
+
+    /// <summary>
+    /// Removes a card from the dependency.
+    /// </summary>
+    /// <param name="card">The passed card gets removed as a dependency.</param>
+    public void RemoveDependency(Card card) => this._dependencies.Remove(card);
 
     /// <summary>
     /// Action to be completed when a property is changed.

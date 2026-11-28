@@ -10,6 +10,11 @@ namespace Final_Exam_Engine.Cards;
 public class BugCard : Card
 {
     /// <summary>
+    /// Severity of this bug.
+    /// </summary>
+    private BugSeverity _severity = BugSeverity.Medium;
+
+    /// <summary>
     /// Member that verified the bug has been fixed.
     /// </summary>
     private Member? _verifier;
@@ -26,18 +31,27 @@ public class BugCard : Card
     }
 
     /// <summary>
-    /// Gets property for the verifier.
+    /// Gets or sets property for the verifier.
     /// </summary>
     public Member? Verifier
     {
         get => this._verifier;
-        private set => this.SetField(ref this._verifier, value);
+        set => this.SetField(ref this._verifier, value);
+    }
+
+    /// <summary>
+    /// Gets or sets property to get severity of the bug.
+    /// </summary>
+    public BugSeverity Severity
+    {
+        get => this._severity;
+        set => this.SetField(ref this._severity, value);
     }
 
     /// <inheritdoc/>
     public override bool CanComplete()
     {
-        return this.Verifier != null;
+        return this.Verifier != null && this.Verifier != this.Assignee;
     }
 
     /// <summary>
@@ -46,7 +60,11 @@ public class BugCard : Card
     /// <param name="member">Member that is verifying the fix.</param>
     public void Verify(Member member)
     {
+        if (member == this.Assignee)
+        {
+            throw new InvalidOperationException("The assignee cannot verify their own bug.");
+        }
+
         this.Verifier = member;
-        this.OnPropertyChanged(nameof(this.Verifier));
     }
 }
