@@ -69,6 +69,36 @@ public class BoardTests
         Assert.That(changed, Is.EqualTo(new[] { "Name" }));
     }
 
+    /// <summary>Checks that board changes notify the owner and board members.</summary>
+    [Test]
+    public void BoardChangeNotifiesOwnerAndMembers()
+    {
+        var board = new Board(new SoftwareProjectTemplate(), this._owner, "Sprint");
+        var member = new Member("member", "member@example.com", "hash");
+        var outsider = new Member("outsider", "outsider@example.com", "hash");
+        var card = new FeatureCard(this._owner, "Feature");
+        board.AddMember(member);
+        board.AddCard(card);
+        card.AddCriterion("Ready");
+
+        var ownerMessages = new List<string?>();
+        var memberMessages = new List<string?>();
+        var outsiderMessages = new List<string?>();
+        this._owner.BoardNotificationReceived += (_, message) => ownerMessages.Add(message);
+        member.BoardNotificationReceived += (_, message) => memberMessages.Add(message);
+        outsider.BoardNotificationReceived += (_, message) => outsiderMessages.Add(message);
+
+        board.CheckCriterion(card, 0, true, this._owner);
+
+        const string expected = "owner: Updated acceptance criterion on 'Feature'";
+        Assert.Multiple(() =>
+        {
+            Assert.That(ownerMessages, Is.EqualTo(new[] { expected }));
+            Assert.That(memberMessages, Is.EqualTo(new[] { expected }));
+            Assert.That(outsiderMessages, Is.Empty);
+        });
+    }
+
     /// <summary>
     /// Tests that a board under the personal project template does not enforce a capacity.
     /// </summary>
