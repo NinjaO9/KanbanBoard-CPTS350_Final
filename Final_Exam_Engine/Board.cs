@@ -19,6 +19,9 @@ public class Board : INotifyPropertyChanged
     /// </summary>
     private readonly Dictionary<Card, (CardStatus Target, Member Actor)> _pendingMoves = [];
 
+    /// <summary>Activities announced on this board.</summary>
+    private readonly List<BoardHistoryEntry> _history = [];
+
     /// <summary>
     /// Template that this board follows.
     /// </summary>
@@ -84,6 +87,9 @@ public class Board : INotifyPropertyChanged
     /// Gets members that also work on the board.
     /// </summary>
     public List<Member> Members { get; } = [];
+
+    /// <summary>Gets the activities announced on this board.</summary>
+    public IReadOnlyList<BoardHistoryEntry> History => this._history;
 
     /// <summary>
     /// Gets the supported statuses of a card.
@@ -438,9 +444,12 @@ public class Board : INotifyPropertyChanged
     /// <param name="description">Description of the change.</param>
     public void NotifyMembers(Member actor, string description)
     {
+        var message = $"{actor.Username}: {description}";
+        this._history.Add(new BoardHistoryEntry(message, DateTimeOffset.Now));
+        this.OnPropertyChanged(nameof(this.History));
         foreach (var member in this.Members.Append(this.Owner).Distinct())
         {
-            member.NotifyBoardChanged(this, $"{actor.Username}: {description}");
+            member.NotifyBoardChanged(this, message);
         }
     }
 
@@ -493,14 +502,12 @@ public class Board : INotifyPropertyChanged
     /// <returns>True when the move must wait.</returns>
     private bool IsBlocked(Card card, CardStatus target)
     {
-        if ((target.Status == "In Progress" || target.Status == "Done") &&
-            card.Dependencies.Any(dependency => dependency.Status?.Status != "Done"))
+        if ((target.Status == "In Progress" || target.Status == "Done") && card.Dependencies.Any(dependency => dependency.Status?.Status != "Done"))
         {
             return true;
         }
 
-        if ((target.Status == "Assigned" || target.Status == "In Progress") &&
-            card.CountsForCapacity && card.Assignee is not null)
+        if ((target.Status == "Assigned" || target.Status == "In Progress") && card.CountsForCapacity && card.Assignee is not null)
         {
             var activeCount = card.Assignee.AssignedCards.Count(assigned =>
                 assigned != card && assigned.CountsForCapacity &&
