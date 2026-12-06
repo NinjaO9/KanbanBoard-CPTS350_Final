@@ -42,7 +42,7 @@ public enum SidePanel
     /// <summary>
     /// Notifications from watched cards.
     /// </summary>
-    Notifiations,
+    Notifications,
 
     /// <summary>
     /// Board activity history.

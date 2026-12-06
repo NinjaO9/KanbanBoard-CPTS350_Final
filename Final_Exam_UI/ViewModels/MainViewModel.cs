@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
 using Final_Exam_UI.Models;
 
@@ -72,7 +73,58 @@ public partial class MainViewModel : ViewModelBase
     public CreateBoardViewModel BoardCreation { get; }
 
     /// <summary>
+    /// Gets a value indicating whether the board form is active.
+    /// </summary>
+    public bool IsCreatingBoard => this.ActivePanel == SidePanel.CreateBoard;
+
+    /// <summary>
+    /// Gets a value indicating whether the card form is active.
+    /// </summary>
+    public bool IsCreatingCard => this.ActivePanel == SidePanel.CreateCard;
+
+    /// <summary>
+    /// Gets a value indicating whether card details are active.
+    /// </summary>
+    public bool IsEditingCard => this.ActivePanel == SidePanel.CardDetails;
+
+    /// <summary>
+    /// Gets a value indicating whether member management is active.
+    /// </summary>
+    public bool IsManagingMembers => this.ActivePanel == SidePanel.ManageMembers;
+
+    /// <summary>
+    /// Gets a value indicating whether the account switcher is active.
+    /// </summary>
+    public bool IsSwitchingAccount => this.ActivePanel == SidePanel.SwitchAccount;
+
+    /// <summary>
+    /// Gets a value indicating whether notifications are active.
+    /// </summary>
+    public bool IsViewingNotifications => this.ActivePanel == SidePanel.Notifications;
+
+    /// <summary>
+    /// Gets a value indicating whether board history is active.
+    /// </summary>
+    public bool IsViewingBoardHistory => this.ActivePanel == SidePanel.BoardHistory;
+
+    /// <summary>
+    /// Stores index value of the active panel to display.
+    /// </summary>
+    [ObservableProperty]
+    private partial SidePanel ActivePanel { get; set; }
+
+    /// <summary>
     /// Method to handle opening and closing the side panel.
     /// </summary>
     public void TogglePaneCommand() => this.IsPaneOpen = !this.IsPaneOpen;
+
+    /// <summary>
+    /// Opens the new board form.
+    /// </summary>
+    [RelayCommand]
+    public void OpenCreateBoard()
+    {
+        this.BoardCreation.Reset();
+        this.ActivePanel = SidePanel.CreateBoard;
+    }
 }

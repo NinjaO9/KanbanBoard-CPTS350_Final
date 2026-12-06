@@ -48,7 +48,7 @@
                     <MenuItem Header="Board">
                         <MenuItem Header="New Card"/>
                         <Separator />
-                        <MenuItem Header="New Board"/>
+                        <MenuItem Header="New Board" Command="{Binding OpenCreateBoardCommand}"/>
                         <MenuItem Header="Open Board"/>
                     </MenuItem>
                     <MenuItem Header="Team">
