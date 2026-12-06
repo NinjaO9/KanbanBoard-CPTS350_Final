@@ -5,10 +5,11 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
-using Final_Exam_UI.Models;
+using Button = Final_Exam_UI.Models.Button;
 
 namespace Final_Exam_UI.ViewModels;
 
@@ -41,10 +42,23 @@ public partial class MainViewModel : ViewModelBase
     } // Really weird formatting enforced by stylecop
 
     /// <summary>
-    /// Gets or sets boolean to determine if the menu pane is open.
+    /// Gets or sets a value indicating whether gets or sets boolean to determine if the menu pane is open.
     /// </summary>
-    [ObservableProperty]
-    public partial bool IsPaneOpen { get; set; }
+    public bool IsPaneOpen
+    {
+        get
+        {
+            return this.ActivePanel == SidePanel.CreateBoard;
+        }
+
+        set
+        {
+            if (!value)
+            {
+                this.ActivePanel = SidePanel.None;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets collection of selectable items in the burger menu.
@@ -66,6 +80,9 @@ public partial class MainViewModel : ViewModelBase
     /// Gets available boards that a user has.
     /// </summary>
     public ObservableCollection<Board> Boards { get; }
+
+    /// <summary>Gets the pane layout used for the active panel.</summary>
+    public SplitViewDisplayMode PaneDisplayMode => this.IsEditingCard ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
 
     /// <summary>
     /// Gets the form to let the user make a new board.
@@ -119,6 +136,12 @@ public partial class MainViewModel : ViewModelBase
     public void TogglePaneCommand() => this.IsPaneOpen = !this.IsPaneOpen;
 
     /// <summary>
+    /// Closes the active side panel.
+    /// </summary>
+    [RelayCommand]
+    public void ClosePane() => this.ActivePanel = SidePanel.None;
+
+    /// <summary>
     /// Opens the new board form.
     /// </summary>
     [RelayCommand]
@@ -126,5 +149,43 @@ public partial class MainViewModel : ViewModelBase
     {
         this.BoardCreation.Reset();
         this.ActivePanel = SidePanel.CreateBoard;
+    }
+
+    /// <summary>
+    /// Creates a board from the values from input.
+    /// </summary>
+    [RelayCommand]
+    public void CreateBoard()
+    {
+        var board = this.BoardCreation.TryCreateBoard();
+        if (board != null)
+        {
+            this.Boards.Add(board);
+            this.SelectedBoard = board;
+            this.ClosePane();
+            this.BoardCreation.Reset();
+        }
+    }
+
+    partial void OnActivePanelChanged(SidePanel value)
+    {
+        this.OnPropertyChanged(nameof(this.IsPaneOpen));
+        this.OnPropertyChanged(nameof(this.PaneDisplayMode));
+        this.OnPropertyChanged(nameof(this.IsCreatingBoard));
+        this.OnPropertyChanged(nameof(this.IsCreatingCard));
+        this.OnPropertyChanged(nameof(this.IsEditingCard));
+        this.OnPropertyChanged(nameof(this.IsManagingMembers));
+        this.OnPropertyChanged(nameof(this.IsSwitchingAccount));
+        this.OnPropertyChanged(nameof(this.IsViewingNotifications));
+        this.OnPropertyChanged(nameof(this.IsViewingBoardHistory));
+    }
+
+    /// <summary>
+    /// Closes the new board form.
+    /// </summary>
+    [RelayCommand]
+    public void CancelCreateBoard()
+    {
+        this.ClosePane();
     }
 }
