@@ -30,6 +30,7 @@ public partial class MainViewModel : ViewModelBase
         this.AppControler = appController;
         this.Boards = new ObservableCollection<Board>(appController.CurrentMember?.Boards ?? []);
         this.BoardCreation = new CreateBoardViewModel(this.AppControler);
+        this.CardCreation = new CreateCardViewModel(this.AppControler);
         this.BoardColumns = [];
     }
 
@@ -46,7 +47,7 @@ public partial class MainViewModel : ViewModelBase
     {
         get
         {
-            return this.ActivePanel == SidePanel.CreateBoard;
+            return this.ActivePanel != SidePanel.None;
         }
 
         set
@@ -93,6 +94,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets the form to let the user make a new board.
     /// </summary>
     public CreateBoardViewModel BoardCreation { get; }
+
+    /// <summary>
+    /// Gets the form for creating a card on the selected board.
+    /// </summary>
+    public CreateCardViewModel CardCreation { get; }
 
     /// <summary>
     /// Gets columns for the selected board.
@@ -187,6 +193,43 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Opens the new card form for the selected board.
+    /// </summary>
+    [RelayCommand]
+    public void OpenCreateCard()
+    {
+        if (this.SelectedBoard is null)
+        {
+            return;
+        }
+
+        this.CardCreation.Reset();
+        this.ActivePanel = SidePanel.CreateCard;
+    }
+
+    /// <summary>
+    /// Creates a card from the new card form.
+    /// </summary>
+    [RelayCommand]
+    public void CreateCard()
+    {
+        if (this.SelectedBoard is null || !this.CardCreation.TryCreateCard())
+        {
+            return;
+        }
+
+        this.RefreshBoardCards();
+        this.ClosePane();
+        this.CardCreation.Reset();
+    }
+
+    /// <summary>
+    /// Closes the new card form.
+    /// </summary>
+    [RelayCommand]
+    public void CancelCreateCard() => this.ClosePane();
+
+    /// <summary>
     /// Refresh information to supply the new board information.
     /// </summary>
     /// <param name="value">New board selected.</param>
@@ -198,6 +241,8 @@ public partial class MainViewModel : ViewModelBase
         }
 
         this.AppControler.SelectBoard(value);
+        this.CardCreation.Reset();
+        this.CardCreation.RefreshAvailableCardTypes();
         this.BoardColumns.Clear();
         if (value is not null)
         {
@@ -205,9 +250,27 @@ public partial class MainViewModel : ViewModelBase
             {
                 this.BoardColumns.Add(new BoardColumnViewModel(status));
             }
+
+            this.RefreshBoardCards();
         }
 
         this.OnPropertyChanged(nameof(this.HasActiveBoard));
+    }
+
+    /// <summary>
+    /// Refreshes the visible cards in each column of the selected board.
+    /// </summary>
+    private void RefreshBoardCards()
+    {
+        if (this.SelectedBoard is null)
+        {
+            return;
+        }
+
+        foreach (var column in this.BoardColumns)
+        {
+            column.Refresh(this.SelectedBoard.Cards);
+        }
     }
 
     /// <summary>
