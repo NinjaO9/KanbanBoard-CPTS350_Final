@@ -52,11 +52,27 @@
                    </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
-                       <TextBlock Text="{Binding SelectedCardType}" FontWeight="SemiBold" />
-                       <TextBlock Text="{Binding SelectedCard.Title}" FontSize="18" />
-                       <TextBlock Text="{Binding SelectedCard.Description}" TextWrapping="Wrap" />
-                       <TextBlock Text="{Binding SelectedCard.Status.Status, StringFormat='Status: {0}'}" />
-                       <TextBlock Text="{Binding SelectedCard.Creator.Username, StringFormat='Created by {0}'}" />
+                        <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding CardEditor.Card.Status.Status, StringFormat='Status: {0}'}" />
+                        <TextBlock Text="{Binding CardEditor.Card.Creator.Username, StringFormat='Created by {0}'}" />
+                        <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsViewing}">
+                            <TextBlock Text="{Binding CardEditor.Card.Title}" FontSize="18" />
+                            <TextBlock Text="{Binding CardEditor.Card.Description}" TextWrapping="Wrap" />
+                            <Button Content="Edit" Command="{Binding CardEditor.BeginEditCommand}"
+                                    IsEnabled="{Binding CardEditor.IsEditable}" HorizontalAlignment="Left" />
+                       </StackPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsEditing}">
+                           <TextBlock Text="Title" />
+                            <TextBox Text="{Binding CardEditor.Title, UpdateSourceTrigger=PropertyChanged}" />
+                           <TextBlock Text="Description" />
+                            <TextBox Text="{Binding CardEditor.Description, UpdateSourceTrigger=PropertyChanged}"
+                                    AcceptsReturn="True" MinHeight="80" />
+                            <TextBlock Text="{Binding CardEditor.Error}" Foreground="Firebrick" />
+                           <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Save" Command="{Binding CardEditor.SaveCommand}" />
+                                <Button Content="Cancel" Command="{Binding CardEditor.CancelCommand}" />
+                           </StackPanel>
+                       </StackPanel>
                        <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
                    </StackPanel>
                </Grid>
