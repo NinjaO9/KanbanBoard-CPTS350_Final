@@ -3,6 +3,7 @@
 // </copyright>
 
 using System;
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
@@ -42,6 +43,16 @@ public partial class CardEditorViewModel : ViewModelBase
     /// Gets the selected card's type name.
     /// </summary>
     public string CardType => this.Card.GetType().Name;
+
+    /// <summary>
+    /// Gets a value indicating whether the card is a feature.
+    /// </summary>
+    public bool IsFeatureCard => this.Card is FeatureCard;
+
+    /// <summary>
+    /// Gets the feature's acceptance criteria for display.
+    /// </summary>
+    public IReadOnlyList<AcceptanceCriterion> AcceptanceCriteria => (this.Card as FeatureCard)?.Criteria ?? [];
 
     /// <summary>
     /// Gets a value indicating whether the card can be edited.
@@ -114,7 +125,7 @@ public partial class CardEditorViewModel : ViewModelBase
             var details = this.Card.CaptureEditDetails() with
             {
                 Title = this.Title.Trim(),
-                Description = this.Description ?? string.Empty,
+                Description = this.Description,
             };
             this._controller.EditCard(this.Card, details);
             this.ResetDraft();

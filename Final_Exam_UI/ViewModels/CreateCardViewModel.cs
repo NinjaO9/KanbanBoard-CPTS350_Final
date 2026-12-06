@@ -2,10 +2,12 @@
 // Copyright (c) David Montes ID: 11876023. All rights reserved.
 // </copyright>
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Final_Exam_Engine;
+using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_UI.ViewModels;
 
@@ -34,6 +36,11 @@ public partial class CreateCardViewModel : ViewModelBase
     public IReadOnlyList<string> AvailableCardTypes => this._controller.AvailableCardTypes.ToArray();
 
     /// <summary>
+    /// Gets a value indicating whether the selected type is a feature card.
+    /// </summary>
+    public bool IsFeatureCard => this.SelectedCardType == nameof(FeatureCard);
+
+    /// <summary>
     /// Gets or sets the selected card type.
     /// </summary>
     [ObservableProperty]
@@ -52,6 +59,12 @@ public partial class CreateCardViewModel : ViewModelBase
     public partial string NewCardDescription { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets feature acceptance criteria, one per line.
+    /// </summary>
+    [ObservableProperty]
+    public partial string AcceptanceCriteriaText { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the validation message.
     /// </summary>
     [ObservableProperty]
@@ -65,6 +78,7 @@ public partial class CreateCardViewModel : ViewModelBase
         this.SelectedCardType = null;
         this.NewCardTitle = string.Empty;
         this.NewCardDescription = string.Empty;
+        this.AcceptanceCriteriaText = string.Empty;
         this.Error = string.Empty;
     }
 
@@ -85,8 +99,32 @@ public partial class CreateCardViewModel : ViewModelBase
             return false;
         }
 
-        this._controller.CreateCard(this.SelectedCardType, this.NewCardTitle.Trim(), this.NewCardDescription);
+        CardDetails? details = null;
+        if (this.IsFeatureCard)
+        {
+            var criteria = this.AcceptanceCriteriaText.Split(
+                '\n',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (criteria.Length == 0)
+            {
+                this.Error = "Enter at least one acceptance criterion.";
+                return false;
+            }
+
+            details = new CardDetails(AcceptanceCriteria: criteria);
+        }
+
+        this._controller.CreateCard(this.SelectedCardType, this.NewCardTitle.Trim(), this.NewCardDescription, details);
         this.Error = string.Empty;
         return true;
+    }
+
+    /// <summary>
+    /// Notifies the form when the selected card type changes.
+    /// </summary>
+    /// <param name="value">Newly selected card type.</param>
+    partial void OnSelectedCardTypeChanged(string? value)
+    {
+        this.OnPropertyChanged(nameof(this.IsFeatureCard));
     }
 }
