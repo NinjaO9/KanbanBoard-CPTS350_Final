@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
+using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_UI.ViewModels;
 
@@ -64,6 +65,17 @@ public partial class MainViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty]
     public partial Board? SelectedBoard { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card shown in the details pane.
+    /// </summary>
+    [ObservableProperty]
+    public partial Card? SelectedCard { get; set; }
+
+    /// <summary>
+    /// Gets the type name of the selected card.
+    /// </summary>
+    public string SelectedCardType => this.SelectedCard?.GetType().Name ?? string.Empty;
 
     /// <summary>
     /// Gets a value indicating whether a board is selected for display.
@@ -147,11 +159,6 @@ public partial class MainViewModel : ViewModelBase
     private partial SidePanel ActivePanel { get; set; }
 
     /// <summary>
-    /// Method to handle opening and closing the side panel.
-    /// </summary>
-    public void TogglePaneCommand() => this.IsPaneOpen = !this.IsPaneOpen;
-
-    /// <summary>
     /// Closes the active side panel.
     /// </summary>
     [RelayCommand]
@@ -230,16 +237,29 @@ public partial class MainViewModel : ViewModelBase
     public void CancelCreateCard() => this.ClosePane();
 
     /// <summary>
+    /// Opens a card from the selected board in the details pane.
+    /// </summary>
+    /// <param name="card">Card chosen from a board column.</param>
+    [RelayCommand]
+    public void OpenCard(Card card)
+    {
+        if (this.SelectedBoard?.Cards.Contains(card) != true)
+        {
+            return;
+        }
+
+        this.SelectedCard = card;
+        this.ActivePanel = SidePanel.CardDetails;
+    }
+
+    /// <summary>
     /// Refresh information to supply the new board information.
     /// </summary>
     /// <param name="value">New board selected.</param>
     partial void OnSelectedBoardChanged(Board? value)
     {
-        if (value is not null)
-        {
-            this.ClosePane();
-        }
-
+        this.ClosePane();
+        this.SelectedCard = null;
         this.AppControler.SelectBoard(value);
         this.CardCreation.Reset();
         this.CardCreation.RefreshAvailableCardTypes();
@@ -255,6 +275,15 @@ public partial class MainViewModel : ViewModelBase
         }
 
         this.OnPropertyChanged(nameof(this.HasActiveBoard));
+    }
+
+    /// <summary>
+    /// Notifies the details pane when another card is selected.
+    /// </summary>
+    /// <param name="value">Newly selected card.</param>
+    partial void OnSelectedCardChanged(Card? value)
+    {
+        this.OnPropertyChanged(nameof(this.SelectedCardType));
     }
 
     /// <summary>
@@ -279,6 +308,11 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="value">New value of the sidepanel.</param>
     partial void OnActivePanelChanged(SidePanel value)
     {
+        if (value != SidePanel.CardDetails)
+        {
+            this.SelectedCard = null;
+        }
+
         this.OnPropertyChanged(nameof(this.IsPaneOpen));
         this.OnPropertyChanged(nameof(this.PaneDisplayMode));
         this.OnPropertyChanged(nameof(this.IsCreatingBoard));
