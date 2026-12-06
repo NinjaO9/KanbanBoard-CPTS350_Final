@@ -73,9 +73,10 @@ public partial class MainViewModel : ViewModelBase
     public partial Card? SelectedCard { get; set; }
 
     /// <summary>
-    /// Gets the type name of the selected card.
+    /// Gets or sets the editor for the selected card.
     /// </summary>
-    public string SelectedCardType => this.SelectedCard?.GetType().Name ?? string.Empty;
+    [ObservableProperty]
+    public partial CardEditorViewModel? CardEditor { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether a board is selected for display.
@@ -283,7 +284,7 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="value">Newly selected card.</param>
     partial void OnSelectedCardChanged(Card? value)
     {
-        this.OnPropertyChanged(nameof(this.SelectedCardType));
+        this.CardEditor = value is null ? null : new CardEditorViewModel(this.AppControler, value);
     }
 
     /// <summary>
