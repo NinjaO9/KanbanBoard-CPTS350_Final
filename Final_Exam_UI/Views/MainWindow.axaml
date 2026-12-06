@@ -70,9 +70,27 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="16" Spacing="12" IsVisible="{Binding HasActiveBoard}">
+                        <TextBlock Text="{Binding SelectedBoard.Name}" FontSize="22" FontWeight="SemiBold" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding BoardColumns}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BoardColumnViewModel">
+                                        <Border Width="220" MinHeight="320" Padding="10" Background="#F2F3F5" CornerRadius="6">
+                                            <TextBlock Text="{Binding Status}" Foreground="#1F2937" FontWeight="SemiBold" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
                 </Grid>
             </DockPanel>
         </SplitView.Content>
     </SplitView>
-
 </Window>
