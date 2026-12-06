@@ -3,7 +3,7 @@
 // </copyright>
 
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
@@ -32,6 +32,14 @@ public partial class CardEditorViewModel : ViewModelBase
         this.Card = card;
         this.Title = card.Title;
         this.Description = card.Description;
+        this.Criteria = [];
+        if (card is FeatureCard feature)
+        {
+            foreach (var criterion in feature.Criteria)
+            {
+                this.Criteria.Add(new CriterionRowViewModel(this, criterion));
+            }
+        }
     }
 
     /// <summary>
@@ -50,9 +58,9 @@ public partial class CardEditorViewModel : ViewModelBase
     public bool IsFeatureCard => this.Card is FeatureCard;
 
     /// <summary>
-    /// Gets the feature's acceptance criteria for display.
+    /// Gets the feature's acceptance criteria for display and checking.
     /// </summary>
-    public IReadOnlyList<AcceptanceCriterion> AcceptanceCriteria => (this.Card as FeatureCard)?.Criteria ?? [];
+    public ObservableCollection<CriterionRowViewModel> Criteria { get; }
 
     /// <summary>
     /// Gets a value indicating whether the card can be edited.
@@ -145,6 +153,37 @@ public partial class CardEditorViewModel : ViewModelBase
     {
         this.ResetDraft();
         this.IsEditing = false;
+    }
+
+    /// <summary>
+    /// Applies one checkbox change through the controller.
+    /// </summary>
+    /// <param name="row">Criterion row changed by the user.</param>
+    /// <param name="isChecked">Requested checked state.</param>
+    public void CheckCriterion(CriterionRowViewModel row, bool isChecked)
+    {
+        var index = this.Criteria.IndexOf(row);
+        if (this.Card is not FeatureCard feature || index < 0)
+        {
+            return;
+        }
+
+        if (!this.IsEditable)
+        {
+            row.SetCheckedWithoutCommit(feature.Criteria[index].IsChecked);
+            return;
+        }
+
+        try
+        {
+            this._controller.CheckCriterion(feature, index, isChecked);
+            this.Error = string.Empty;
+        }
+        catch (InvalidOperationException exception)
+        {
+            this.Error = exception.Message;
+            row.SetCheckedWithoutCommit(feature.Criteria[index].IsChecked);
+        }
     }
 
     /// <summary>
