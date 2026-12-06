@@ -146,6 +146,30 @@ public partial class MainViewModel : ViewModelBase
     public bool CanSubmitMove => this.SelectedMoveTarget is not null && this.MoveTargets.Contains(this.SelectedMoveTarget);
 
     /// <summary>
+    /// Gets a value indicating whether the selected card is a bug.
+    /// </summary>
+    public bool IsSelectedBug => this.SelectedCard is BugCard;
+
+    /// <summary>
+    /// Gets the selected bug's verifier or an unverified label.
+    /// </summary>
+    public string SelectedBugVerifierName => (this.SelectedCard as BugCard)?.Verifier?.Username ?? "Not verified";
+
+    /// <summary>
+    /// Gets a value indicating whether the current member is the bug's assignee.
+    /// </summary>
+    public bool IsVerifierAssignee => this.SelectedCard is BugCard bug && bug.Assignee == this.AppControler.CurrentMember;
+
+    /// <summary>
+    /// Gets a value indicating whether the current member may verify the selected bug.
+    /// </summary>
+    public bool CanVerifySelectedBug => this.SelectedCard is BugCard bug &&
+        bug.Status?.Status != "Done" &&
+        this.AppControler.CurrentMember is Member member &&
+        member != bug.Assignee &&
+        member != bug.Verifier;
+
+    /// <summary>
     /// Gets a value indicating whether a board is selected for display.
     /// </summary>
     public bool HasActiveBoard => this.SelectedBoard is not null;
@@ -339,6 +363,7 @@ public partial class MainViewModel : ViewModelBase
             this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
             this.RefreshBoardCards();
             this.RefreshMoveOptions();
+            this.RefreshBugVerificationState();
         }
         catch (System.InvalidOperationException exception)
         {
@@ -347,7 +372,32 @@ public partial class MainViewModel : ViewModelBase
             this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
             this.RefreshBoardCards();
             this.RefreshMoveOptions();
+            this.RefreshBugVerificationState();
         }
+    }
+
+    /// <summary>
+    /// Verifies the selected bug through the controller.
+    /// </summary>
+    [RelayCommand]
+    public void VerifySelectedBug()
+    {
+        if (this.SelectedCard is not BugCard bug || !this.CanVerifySelectedBug)
+        {
+            return;
+        }
+
+        try
+        {
+            this.AppControler.VerifyBug(bug);
+            this.CardActionError = string.Empty;
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.CardActionError = exception.Message;
+        }
+
+        this.RefreshBugVerificationState();
     }
 
     /// <summary>
@@ -376,6 +426,7 @@ public partial class MainViewModel : ViewModelBase
         this.RefreshMoveOptions();
         this.OnPropertyChanged(nameof(this.CanAssignSelectedCard));
         this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
+        this.RefreshBugVerificationState();
     }
 
     /// <summary>
@@ -417,6 +468,7 @@ public partial class MainViewModel : ViewModelBase
         this.OnPropertyChanged(nameof(this.CanAssignSelectedCard));
         this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
         this.RefreshMoveOptions();
+        this.RefreshBugVerificationState();
     }
 
     /// <summary>
@@ -461,6 +513,17 @@ public partial class MainViewModel : ViewModelBase
         this.SelectedMoveTarget = null;
         this.OnPropertyChanged(nameof(this.MoveTargets));
         this.OnPropertyChanged(nameof(this.CanSubmitMove));
+    }
+
+    /// <summary>
+    /// Updates the selected bug's verification details and action availability.
+    /// </summary>
+    private void RefreshBugVerificationState()
+    {
+        this.OnPropertyChanged(nameof(this.IsSelectedBug));
+        this.OnPropertyChanged(nameof(this.SelectedBugVerifierName));
+        this.OnPropertyChanged(nameof(this.IsVerifierAssignee));
+        this.OnPropertyChanged(nameof(this.CanVerifySelectedBug));
     }
 
     /// <summary>

@@ -102,7 +102,13 @@
                             </ComboBox>
                             <Button Content="Assign card" Command="{Binding AssignSelectedCardCommand}"
                                     IsEnabled="{Binding CanSubmitAssignment}" HorizontalAlignment="Left" />
-                            <TextBlock Text="{Binding CardActionError}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <StackPanel Spacing="6" IsVisible="{Binding IsSelectedBug}">
+                                <TextBlock Text="{Binding SelectedBugVerifierName, StringFormat='Verifier: {0}'}" />
+                                <Button Content="Verify bug" Command="{Binding VerifySelectedBugCommand}"
+                                        IsEnabled="{Binding CanVerifySelectedBug}" HorizontalAlignment="Left" />
+                                <TextBlock Text="The assignee cannot verify their own bug."
+                                           IsVisible="{Binding IsVerifierAssignee}" TextWrapping="Wrap" />
+                            </StackPanel>
                             <TextBlock Text="Move to" FontWeight="SemiBold" />
                             <ComboBox ItemsSource="{Binding MoveTargets}"
                                       SelectedItem="{Binding SelectedMoveTarget}"
@@ -115,6 +121,7 @@
                             </ComboBox>
                             <Button Content="Move card" Command="{Binding MoveSelectedCardCommand}"
                                     IsEnabled="{Binding CanSubmitMove}" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding CardActionError}" Foreground="Firebrick" TextWrapping="Wrap" />
                        </StackPanel>
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsEditing}">
                            <TextBlock Text="Title" />
