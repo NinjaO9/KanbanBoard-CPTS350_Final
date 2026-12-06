@@ -8,7 +8,6 @@ using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
-using Button = Final_Exam_UI.Models.Button;
 
 namespace Final_Exam_UI.ViewModels;
 
@@ -31,6 +30,7 @@ public partial class MainViewModel : ViewModelBase
         this.AppControler = appController;
         this.Boards = new ObservableCollection<Board>(appController.CurrentMember?.Boards ?? []);
         this.BoardCreation = new CreateBoardViewModel(this.AppControler);
+        this.BoardColumns = [];
     }
 
     /// <inheritdoc />
@@ -65,6 +65,11 @@ public partial class MainViewModel : ViewModelBase
     public partial Board? SelectedBoard { get; set; }
 
     /// <summary>
+    /// Gets a value indicating whether a board is selected for display.
+    /// </summary>
+    public bool HasActiveBoard => this.SelectedBoard is not null;
+
+    /// <summary>
     /// Gets available boards that a user has.
     /// </summary>
     public ObservableCollection<Board> Boards { get; }
@@ -88,6 +93,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets the form to let the user make a new board.
     /// </summary>
     public CreateBoardViewModel BoardCreation { get; }
+
+    /// <summary>
+    /// Gets columns for the selected board.
+    /// </summary>
+    public ObservableCollection<BoardColumnViewModel> BoardColumns { get; }
 
     /// <summary>
     /// Gets a value indicating whether the board form is active.
@@ -176,6 +186,34 @@ public partial class MainViewModel : ViewModelBase
         this.ClosePane();
     }
 
+    /// <summary>
+    /// Refresh information to supply the new board information.
+    /// </summary>
+    /// <param name="value">New board selected.</param>
+    partial void OnSelectedBoardChanged(Board? value)
+    {
+        if (value is not null)
+        {
+            this.ClosePane();
+        }
+
+        this.AppControler.SelectBoard(value);
+        this.BoardColumns.Clear();
+        if (value is not null)
+        {
+            foreach (var status in value.SupportedBoardStatuses)
+            {
+                this.BoardColumns.Add(new BoardColumnViewModel(status));
+            }
+        }
+
+        this.OnPropertyChanged(nameof(this.HasActiveBoard));
+    }
+
+    /// <summary>
+    /// Ripple effect for each property changed.
+    /// </summary>
+    /// <param name="value">New value of the sidepanel.</param>
     partial void OnActivePanelChanged(SidePanel value)
     {
         this.OnPropertyChanged(nameof(this.IsPaneOpen));
