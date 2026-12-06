@@ -3,6 +3,7 @@
 // </copyright>
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_UI.ViewModels;
@@ -30,16 +31,17 @@ public partial class CriterionRowViewModel : ViewModelBase
     public CriterionRowViewModel(CardEditorViewModel editor, AcceptanceCriterion criterion)
     {
         this._editor = editor;
-        this.Text = criterion.Text;
         this._loading = true;
+        this.Text = criterion.Text;
         this.IsChecked = criterion.IsChecked;
         this._loading = false;
     }
 
     /// <summary>
-    /// Gets the criterion text.
+    /// Gets or sets the criterion text.
     /// </summary>
-    public string Text { get; }
+    [ObservableProperty]
+    public partial string Text { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether the criterion may be checked.
@@ -47,10 +49,37 @@ public partial class CriterionRowViewModel : ViewModelBase
     public bool CanCheck => this._editor.IsEditable;
 
     /// <summary>
+    /// Gets a value indicating whether this criterion may be removed.
+    /// </summary>
+    public bool CanRemove => this.CanCheck && this._editor.Criteria.Count > 1;
+
+    /// <summary>
     /// Gets or sets the checkbox state.
     /// </summary>
     [ObservableProperty]
     public partial bool IsChecked { get; set; }
+
+    /// <summary>
+    /// Removes this criterion from its feature card.
+    /// </summary>
+    [RelayCommand]
+    public void Remove() => this._editor.RemoveCriterion(this);
+
+    /// <summary>
+    /// Restores or normalizes the text without starting another rename.
+    /// </summary>
+    /// <param name="value">Text to display.</param>
+    public void SetTextWithoutCommit(string value)
+    {
+        this._loading = true;
+        this.Text = value;
+        this._loading = false;
+    }
+
+    /// <summary>
+    /// Updates whether the Remove button is available.
+    /// </summary>
+    public void RefreshAvailability() => this.OnPropertyChanged(nameof(this.CanRemove));
 
     /// <summary>
     /// Restores the checkbox after a rejected change.
@@ -61,6 +90,18 @@ public partial class CriterionRowViewModel : ViewModelBase
         this._loading = true;
         this.IsChecked = value;
         this._loading = false;
+    }
+
+    /// <summary>
+    /// Sends committed text changes to the card editor.
+    /// </summary>
+    /// <param name="value">Requested criterion text.</param>
+    partial void OnTextChanged(string value)
+    {
+        if (!this._loading)
+        {
+            this._editor.RenameCriterion(this);
+        }
     }
 
     /// <summary>

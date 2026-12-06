@@ -4,9 +4,11 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Final_Exam_Engine;
+using Final_Exam_Engine.CardEditDetails;
 using Final_Exam_Engine.Cards;
 
 namespace Final_Exam_UI.ViewModels;
@@ -91,6 +93,12 @@ public partial class CardEditorViewModel : ViewModelBase
     public partial string Description { get; set; }
 
     /// <summary>
+    /// Gets or sets the text of a new acceptance criterion.
+    /// </summary>
+    [ObservableProperty]
+    public partial string NewCriterionText { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the edit validation message.
     /// </summary>
     [ObservableProperty]
@@ -156,11 +164,105 @@ public partial class CardEditorViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Adds a criterion to the selected feature card.
+    /// </summary>
+    [RelayCommand]
+    public void AddCriterion()
+    {
+        if (!this.IsEditable || this.Card is not FeatureCard feature)
+        {
+            return;
+        }
+
+        var text = this.NewCriterionText.Trim();
+        if (text.Length == 0)
+        {
+            this.Error = "Enter a criterion before adding it.";
+            return;
+        }
+
+        var current = (FeatureCardEditDetails)feature.CaptureEditDetails();
+        var criteria = current.AcceptanceCriteria!.Append(new AcceptanceCriterionDetails(text, false)).ToArray();
+        if (this.TryApplyCriteria(current with { AcceptanceCriteria = criteria }))
+        {
+            this.Criteria.Add(new CriterionRowViewModel(this, feature.Criteria[^1]));
+            this.NewCriterionText = string.Empty;
+            this.RefreshCriterionAvailability();
+        }
+    }
+
+    /// <summary>
+    /// Renames a criterion while preserving its checked state.
+    /// </summary>
+    /// <param name="row">Criterion whose text changed.</param>
+    internal void RenameCriterion(CriterionRowViewModel row)
+    {
+        var index = this.Criteria.IndexOf(row);
+        if (this.Card is not FeatureCard feature || index < 0)
+        {
+            return;
+        }
+
+        if (!this.IsEditable)
+        {
+            row.SetTextWithoutCommit(feature.Criteria[index].Text);
+            return;
+        }
+
+        var text = row.Text.Trim();
+        if (text.Length == 0)
+        {
+            this.Error = "A criterion needs text.";
+            row.SetTextWithoutCommit(feature.Criteria[index].Text);
+            return;
+        }
+
+        var current = (FeatureCardEditDetails)feature.CaptureEditDetails();
+        var criteria = current.AcceptanceCriteria!.ToArray();
+        criteria[index] = criteria[index] with { Text = text };
+        if (this.TryApplyCriteria(current with { AcceptanceCriteria = criteria }))
+        {
+            row.SetTextWithoutCommit(text);
+        }
+        else
+        {
+            row.SetTextWithoutCommit(feature.Criteria[index].Text);
+        }
+    }
+
+    /// <summary>
+    /// Removes a criterion while keeping at least one on the feature.
+    /// </summary>
+    /// <param name="row">Criterion to remove.</param>
+    internal void RemoveCriterion(CriterionRowViewModel row)
+    {
+        var index = this.Criteria.IndexOf(row);
+        if (!this.IsEditable || this.Card is not FeatureCard feature || index < 0)
+        {
+            return;
+        }
+
+        if (this.Criteria.Count <= 1)
+        {
+            this.Error = "A feature needs at least one criterion.";
+            return;
+        }
+
+        var current = (FeatureCardEditDetails)feature.CaptureEditDetails();
+        var criteria = current.AcceptanceCriteria!.Where((_, position) => position != index).ToArray();
+        if (this.TryApplyCriteria(current with { AcceptanceCriteria = criteria }))
+        {
+            this.Criteria.RemoveAt(index);
+            this.RefreshCriterionAvailability();
+        }
+    }
+
+    /// <summary>
     /// Applies one checkbox change through the controller.
     /// </summary>
     /// <param name="row">Criterion row changed by the user.</param>
     /// <param name="isChecked">Requested checked state.</param>
-    public void CheckCriterion(CriterionRowViewModel row, bool isChecked)
+    internal void CheckCriterion(CriterionRowViewModel row, bool isChecked)
     {
         var index = this.Criteria.IndexOf(row);
         if (this.Card is not FeatureCard feature || index < 0)
@@ -203,5 +305,36 @@ public partial class CardEditorViewModel : ViewModelBase
         this.Title = this.Card.Title;
         this.Description = this.Card.Description;
         this.Error = string.Empty;
+    }
+
+    /// <summary>
+    /// Applies a new feature criteria snapshot through the controller.
+    /// </summary>
+    /// <param name="details">Feature details with updated criteria.</param>
+    /// <returns>Whether the edit succeeded.</returns>
+    private bool TryApplyCriteria(FeatureCardEditDetails details)
+    {
+        try
+        {
+            this._controller.EditCard(this.Card, details);
+            this.Error = string.Empty;
+            return true;
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            this.Error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Updates Remove button availability after the criterion count changes.
+    /// </summary>
+    private void RefreshCriterionAvailability()
+    {
+        foreach (var row in this.Criteria)
+        {
+            row.RefreshAvailability();
+        }
     }
 }
