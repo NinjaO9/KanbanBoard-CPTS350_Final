@@ -3,6 +3,7 @@
         xmlns:vm="using:Final_Exam_UI.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:engine="clr-namespace:Final_Exam_Engine;assembly=Final_Exam_Engine"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Final_Exam_UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -56,6 +57,20 @@
                         <MenuItem Header="See Members"/>
                     </MenuItem>
                 </Menu>
+                <Grid ColumnDefinitions="220,*">
+                    <StackPanel Grid.Column="0" Spacing="8" Margin="16">
+                        <TextBlock Text="{Binding CurrentAccountName}" />
+                        <TextBlock Text="Boards" FontWeight="SemiBold" />
+                        <ListBox ItemsSource="{Binding Boards}"
+                                 SelectedItem="{Binding SelectedBoard}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="engine:Board">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Grid>
             </DockPanel>
         </SplitView.Content>
     </SplitView>

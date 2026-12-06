@@ -4,7 +4,6 @@
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +28,6 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel(ApplicationController appController)
     {
         this.IsPaneOpen = false;
-        this.MenuItems = new ObservableCollection<Button>();
         this.AppControler = appController;
         this.Boards = new ObservableCollection<Board>(appController.CurrentMember?.Boards ?? []);
         this.BoardCreation = new CreateBoardViewModel(this.AppControler);
@@ -61,16 +59,6 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Gets collection of selectable items in the burger menu.
-    /// </summary>
-    public ObservableCollection<Button> MenuItems { get; }
-
-    /// <summary>
-    /// Gets or sets the selected menu item.
-    /// </summary>
-    public Button SelectedMenuItem { get; set; } = null!;
-
-    /// <summary>
     /// The currently selected board by the user (shown to UI)
     /// </summary>
     [ObservableProperty]
@@ -81,8 +69,20 @@ public partial class MainViewModel : ViewModelBase
     /// </summary>
     public ObservableCollection<Board> Boards { get; }
 
-    /// <summary>Gets the pane layout used for the active panel.</summary>
+    /// <summary>
+    /// Gets the pane layout used for the active panel.
+    /// </summary>
     public SplitViewDisplayMode PaneDisplayMode => this.IsEditingCard ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
+
+    /// <summary>
+    /// Gets the demo accounts available for switching.
+    /// </summary>
+    public IReadOnlyList<Member> Accounts => this.AppControler.Members;
+
+    /// <summary>
+    /// Gets the current account name.
+    /// </summary>
+    public string CurrentAccountName => this.AppControler.CurrentMember?.Username ?? string.Empty;
 
     /// <summary>
     /// Gets the form to let the user make a new board.
@@ -167,6 +167,15 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Closes the new board form.
+    /// </summary>
+    [RelayCommand]
+    public void CancelCreateBoard()
+    {
+        this.ClosePane();
+    }
+
     partial void OnActivePanelChanged(SidePanel value)
     {
         this.OnPropertyChanged(nameof(this.IsPaneOpen));
@@ -178,14 +187,5 @@ public partial class MainViewModel : ViewModelBase
         this.OnPropertyChanged(nameof(this.IsSwitchingAccount));
         this.OnPropertyChanged(nameof(this.IsViewingNotifications));
         this.OnPropertyChanged(nameof(this.IsViewingBoardHistory));
-    }
-
-    /// <summary>
-    /// Closes the new board form.
-    /// </summary>
-    [RelayCommand]
-    public void CancelCreateBoard()
-    {
-        this.ClosePane();
     }
 }

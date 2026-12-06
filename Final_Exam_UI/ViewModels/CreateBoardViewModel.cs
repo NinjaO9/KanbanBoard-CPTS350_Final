@@ -4,7 +4,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Mime;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Final_Exam_Engine;
 
@@ -17,6 +16,10 @@ public partial class CreateBoardViewModel : ViewModelBase
     /// </summary>
     private readonly ApplicationController _controller;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CreateBoardViewModel"/> class.
+    /// </summary>
+    /// <param name="controller">Bridge to Engine.</param>
     public CreateBoardViewModel(ApplicationController controller)
     {
         this._controller = controller;
