@@ -87,6 +87,21 @@
                             </StackPanel>
                             <Button Content="Edit" Command="{Binding CardEditor.BeginEditCommand}"
                                     IsEnabled="{Binding CardEditor.IsEditable}" HorizontalAlignment="Left" />
+                            <TextBlock Text="Assignee" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding CurrentAssigneeName}" />
+                            <ComboBox ItemsSource="{Binding AvailableAssignees}"
+                                      SelectedItem="{Binding SelectedAssignee}"
+                                      PlaceholderText="Choose an assignee"
+                                      IsEnabled="{Binding CanAssignSelectedCard}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="engine:Member">
+                                        <TextBlock Text="{Binding Username}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="Assign card" Command="{Binding AssignSelectedCardCommand}"
+                                    IsEnabled="{Binding CanSubmitAssignment}" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding CardActionError}" Foreground="Firebrick" TextWrapping="Wrap" />
                        </StackPanel>
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsEditing}">
                            <TextBlock Text="Title" />

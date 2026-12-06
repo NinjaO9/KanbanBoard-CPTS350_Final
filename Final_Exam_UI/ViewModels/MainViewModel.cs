@@ -4,6 +4,7 @@
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -73,10 +74,42 @@ public partial class MainViewModel : ViewModelBase
     public partial Card? SelectedCard { get; set; }
 
     /// <summary>
+    /// Gets or sets the member chosen as the card's assignee.
+    /// </summary>
+    [ObservableProperty]
+    public partial Member? SelectedAssignee { get; set; }
+
+    /// <summary>
+    /// Gets or sets an error from assigning the selected card.
+    /// </summary>
+    [ObservableProperty]
+    public partial string CardActionError { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the editor for the selected card.
     /// </summary>
     [ObservableProperty]
     public partial CardEditorViewModel? CardEditor { get; set; }
+
+    /// <summary>
+    /// Gets the members eligible to receive a card on the selected board.
+    /// </summary>
+    public IReadOnlyList<Member> AvailableAssignees => this.SelectedBoard is null ? [] : this.SelectedBoard.Members.Prepend(this.SelectedBoard.Owner).ToArray();
+
+    /// <summary>
+    /// Gets the name of the selected card's current assignee.
+    /// </summary>
+    public string CurrentAssigneeName => this.SelectedCard?.Assignee?.Username ?? "Unassigned";
+
+    /// <summary>
+    /// Gets a value indicating whether the selected card may be assigned.
+    /// </summary>
+    public bool CanAssignSelectedCard => this.SelectedCard is not null && this.SelectedCard.Status?.Status != "Done";
+
+    /// <summary>
+    /// Gets a value indicating whether an assignee has been chosen for the selected card.
+    /// </summary>
+    public bool CanSubmitAssignment => this.CanAssignSelectedCard && this.SelectedAssignee is not null;
 
     /// <summary>
     /// Gets a value indicating whether a board is selected for display.
@@ -254,6 +287,34 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Assigns the selected card to the chosen board member.
+    /// </summary>
+    [RelayCommand]
+    public void AssignSelectedCard()
+    {
+        if (!this.CanAssignSelectedCard || this.SelectedAssignee is null)
+        {
+            return;
+        }
+
+        try
+        {
+            this.AppControler.AssignCard(this.SelectedCard!, this.SelectedAssignee);
+            this.CardActionError = string.Empty;
+            this.SelectedAssignee = this.SelectedCard!.Assignee;
+            this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
+            this.RefreshBoardCards();
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.CardActionError = exception.Message;
+            this.SelectedAssignee = this.SelectedCard!.Assignee;
+            this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
+            this.RefreshBoardCards();
+        }
+    }
+
+    /// <summary>
     /// Refresh information to supply the new board information.
     /// </summary>
     /// <param name="value">New board selected.</param>
@@ -264,6 +325,7 @@ public partial class MainViewModel : ViewModelBase
         this.AppControler.SelectBoard(value);
         this.CardCreation.Reset();
         this.CardCreation.RefreshAvailableCardTypes();
+        this.OnPropertyChanged(nameof(this.AvailableAssignees));
         this.BoardColumns.Clear();
         if (value is not null)
         {
@@ -285,6 +347,20 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSelectedCardChanged(Card? value)
     {
         this.CardEditor = value is null ? null : new CardEditorViewModel(this.AppControler, value);
+        this.SelectedAssignee = value?.Assignee;
+        this.CardActionError = string.Empty;
+        this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
+        this.OnPropertyChanged(nameof(this.CanAssignSelectedCard));
+        this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
+    }
+
+    /// <summary>
+    /// Updates assignment availability when another member is chosen.
+    /// </summary>
+    /// <param name="value">New assignee selection.</param>
+    partial void OnSelectedAssigneeChanged(Member? value)
+    {
+        this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
     }
 
     /// <summary>
