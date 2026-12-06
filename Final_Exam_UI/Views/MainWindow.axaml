@@ -44,6 +44,10 @@
                        <TextBox Text="{Binding CardCreation.NewCardTitle}" PlaceholderText="Title" />
                        <TextBox Text="{Binding CardCreation.NewCardDescription}"
                                 PlaceholderText="Description" AcceptsReturn="True" />
+                       <TextBox Text="{Binding CardCreation.AcceptanceCriteriaText}"
+                                PlaceholderText="Acceptance criteria, one per line"
+                                AcceptsReturn="True" MinHeight="80"
+                                IsVisible="{Binding CardCreation.IsFeatureCard}" />
                        <TextBlock Text="{Binding CardCreation.Error}" Foreground="Firebrick" />
                        <StackPanel Orientation="Horizontal" Spacing="8">
                            <Button Content="Create card" Command="{Binding CreateCardCommand}" />
@@ -58,6 +62,29 @@
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsViewing}">
                             <TextBlock Text="{Binding CardEditor.Card.Title}" FontSize="18" />
                             <TextBlock Text="{Binding CardEditor.Card.Description}" TextWrapping="Wrap" />
+                            <StackPanel Spacing="6" IsVisible="{Binding CardEditor.IsFeatureCard}">
+                                <TextBlock Text="Acceptance criteria" FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding CardEditor.Criteria}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CriterionRowViewModel">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                          IsEnabled="{Binding CanCheck}" />
+                                                <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}"
+                                                         Width="210" IsEnabled="{Binding CanCheck}" />
+                                                <Button Content="Remove" Command="{Binding RemoveCommand}"
+                                                        IsEnabled="{Binding CanRemove}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Text="{Binding CardEditor.NewCriterionText, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="New criterion"
+                                         IsEnabled="{Binding CardEditor.IsEditable}" />
+                                <Button Content="Add criterion" Command="{Binding CardEditor.AddCriterionCommand}"
+                                        IsEnabled="{Binding CardEditor.IsEditable}" HorizontalAlignment="Left" />
+                                <TextBlock Text="{Binding CardEditor.Error}" Foreground="Firebrick" />
+                            </StackPanel>
                             <Button Content="Edit" Command="{Binding CardEditor.BeginEditCommand}"
                                     IsEnabled="{Binding CardEditor.IsEditable}" HorizontalAlignment="Left" />
                        </StackPanel>
