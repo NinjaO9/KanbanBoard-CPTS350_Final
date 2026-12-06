@@ -80,6 +80,12 @@ public partial class MainViewModel : ViewModelBase
     public partial Member? SelectedAssignee { get; set; }
 
     /// <summary>
+    /// Gets or sets the destination chosen for the selected card.
+    /// </summary>
+    [ObservableProperty]
+    public partial CardStatus? SelectedMoveTarget { get; set; }
+
+    /// <summary>
     /// Gets or sets an error from assigning the selected card.
     /// </summary>
     [ObservableProperty]
@@ -110,6 +116,34 @@ public partial class MainViewModel : ViewModelBase
     /// Gets a value indicating whether an assignee has been chosen for the selected card.
     /// </summary>
     public bool CanSubmitAssignment => this.CanAssignSelectedCard && this.SelectedAssignee is not null;
+
+    /// <summary>
+    /// Gets statuses the selected card may move to by path order.
+    /// </summary>
+    public IReadOnlyList<CardStatus> MoveTargets
+    {
+        get
+        {
+            if (this.SelectedBoard is null || this.SelectedCard is null)
+            {
+                return [];
+            }
+
+            var path = this.SelectedBoard.GetCardStatusPath(this.SelectedCard);
+            var currentIndex = path.ToList().IndexOf(this.SelectedCard.Status!);
+            if (currentIndex < 0)
+            {
+                return [];
+            }
+
+            return path.Where((_, index) => index < currentIndex || index == currentIndex + 1).ToArray();
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a move destination has been chosen.
+    /// </summary>
+    public bool CanSubmitMove => this.SelectedMoveTarget is not null && this.MoveTargets.Contains(this.SelectedMoveTarget);
 
     /// <summary>
     /// Gets a value indicating whether a board is selected for display.
@@ -304,6 +338,7 @@ public partial class MainViewModel : ViewModelBase
             this.SelectedAssignee = this.SelectedCard!.Assignee;
             this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
             this.RefreshBoardCards();
+            this.RefreshMoveOptions();
         }
         catch (System.InvalidOperationException exception)
         {
@@ -311,7 +346,36 @@ public partial class MainViewModel : ViewModelBase
             this.SelectedAssignee = this.SelectedCard!.Assignee;
             this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
             this.RefreshBoardCards();
+            this.RefreshMoveOptions();
         }
+    }
+
+    /// <summary>
+    /// Moves the selected card to the chosen status.
+    /// </summary>
+    [RelayCommand]
+    public void MoveSelectedCard()
+    {
+        if (this.SelectedCard is null || !this.CanSubmitMove)
+        {
+            return;
+        }
+
+        try
+        {
+            this.AppControler.MoveCard(this.SelectedCard, this.SelectedMoveTarget!);
+            this.CardActionError = string.Empty;
+            this.CardEditor = new CardEditorViewModel(this.AppControler, this.SelectedCard);
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.CardActionError = exception.Message;
+        }
+
+        this.RefreshBoardCards();
+        this.RefreshMoveOptions();
+        this.OnPropertyChanged(nameof(this.CanAssignSelectedCard));
+        this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
     }
 
     /// <summary>
@@ -352,6 +416,16 @@ public partial class MainViewModel : ViewModelBase
         this.OnPropertyChanged(nameof(this.CurrentAssigneeName));
         this.OnPropertyChanged(nameof(this.CanAssignSelectedCard));
         this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
+        this.RefreshMoveOptions();
+    }
+
+    /// <summary>
+    /// Updates move availability when another destination is chosen.
+    /// </summary>
+    /// <param name="value">New move destination.</param>
+    partial void OnSelectedMoveTargetChanged(CardStatus? value)
+    {
+        this.OnPropertyChanged(nameof(this.CanSubmitMove));
     }
 
     /// <summary>
@@ -377,6 +451,16 @@ public partial class MainViewModel : ViewModelBase
         {
             column.Refresh(this.SelectedBoard.Cards);
         }
+    }
+
+    /// <summary>
+    /// Clears an old destination and updates the available move targets.
+    /// </summary>
+    private void RefreshMoveOptions()
+    {
+        this.SelectedMoveTarget = null;
+        this.OnPropertyChanged(nameof(this.MoveTargets));
+        this.OnPropertyChanged(nameof(this.CanSubmitMove));
     }
 
     /// <summary>

@@ -58,6 +58,7 @@
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.Card.Status.Status, StringFormat='Status: {0}'}" />
+                        <TextBlock Text="Waiting to move" IsVisible="{Binding SelectedCard.IsWaiting}" />
                         <TextBlock Text="{Binding CardEditor.Card.Creator.Username, StringFormat='Created by {0}'}" />
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsViewing}">
                             <TextBlock Text="{Binding CardEditor.Card.Title}" FontSize="18" />
@@ -102,6 +103,18 @@
                             <Button Content="Assign card" Command="{Binding AssignSelectedCardCommand}"
                                     IsEnabled="{Binding CanSubmitAssignment}" HorizontalAlignment="Left" />
                             <TextBlock Text="{Binding CardActionError}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <TextBlock Text="Move to" FontWeight="SemiBold" />
+                            <ComboBox ItemsSource="{Binding MoveTargets}"
+                                      SelectedItem="{Binding SelectedMoveTarget}"
+                                      PlaceholderText="Choose a status">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="engine:CardStatus">
+                                        <TextBlock Text="{Binding Status}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="Move card" Command="{Binding MoveSelectedCardCommand}"
+                                    IsEnabled="{Binding CanSubmitMove}" HorizontalAlignment="Left" />
                        </StackPanel>
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsEditing}">
                            <TextBlock Text="Title" />
