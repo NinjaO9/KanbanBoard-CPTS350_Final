@@ -34,6 +34,7 @@ public partial class MainViewModel : ViewModelBase
         this.BoardCreation = new CreateBoardViewModel(this.AppControler);
         this.CardCreation = new CreateCardViewModel(this.AppControler);
         this.MemberManagement = new ManageMembersViewModel(this.AppControler);
+        this.AccountSwitcher = new SwitchAccountViewModel(this.AppControler);
         this.BoardColumns = [];
     }
 
@@ -191,11 +192,6 @@ public partial class MainViewModel : ViewModelBase
     public SplitViewDisplayMode PaneDisplayMode => this.IsEditingCard ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
 
     /// <summary>
-    /// Gets the demo accounts available for switching.
-    /// </summary>
-    public IReadOnlyList<Member> Accounts => this.AppControler.Members;
-
-    /// <summary>
     /// Gets the current account name.
     /// </summary>
     public string CurrentAccountName => this.AppControler.CurrentMember?.Username ?? string.Empty;
@@ -214,6 +210,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets the selected board's member management form.
     /// </summary>
     public ManageMembersViewModel MemberManagement { get; }
+
+    /// <summary>
+    /// Gets the form for choosing another demo account.
+    /// </summary>
+    public SwitchAccountViewModel AccountSwitcher { get; }
 
     /// <summary>
     /// Gets columns for the selected board.
@@ -376,6 +377,43 @@ public partial class MainViewModel : ViewModelBase
         {
             this.OnPropertyChanged(nameof(this.AvailableAssignees));
         }
+    }
+
+    /// <summary>
+    /// Opens the demo account switcher.
+    /// </summary>
+    [RelayCommand]
+    public void OpenSwapAccount()
+    {
+        this.AccountSwitcher.Reset();
+        this.ActivePanel = SidePanel.SwitchAccount;
+    }
+
+    /// <summary>
+    /// Switches to the chosen account and shows its boards.
+    /// </summary>
+    [RelayCommand]
+    public void SwapAccount()
+    {
+        if (!this.AccountSwitcher.CanSwitch)
+        {
+            return;
+        }
+
+        var account = this.AccountSwitcher.SelectedAccount!;
+        this.SelectedBoard = null;
+        this.AppControler.SelectBoard(null);
+        this.AppControler.CurrentMember = account;
+        this.Boards.Clear();
+        foreach (var board in account.Boards)
+        {
+            this.Boards.Add(board);
+        }
+
+        this.MemberManagement.SelectBoard(null);
+        this.OnPropertyChanged(nameof(this.CurrentAccountName));
+        this.OnPropertyChanged(nameof(this.CanManageMembers));
+        this.ClosePane();
     }
 
     /// <summary>

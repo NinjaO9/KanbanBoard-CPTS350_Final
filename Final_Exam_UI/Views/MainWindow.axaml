@@ -92,6 +92,22 @@
                        </StackPanel>
                        <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
                    </StackPanel>
+                   <StackPanel Spacing="12" IsVisible="{Binding IsSwitchingAccount}">
+                       <TextBlock Text="Swap account" FontSize="22" FontWeight="SemiBold" />
+                       <ComboBox ItemsSource="{Binding AccountSwitcher.Accounts}"
+                                 SelectedItem="{Binding AccountSwitcher.SelectedAccount}">
+                           <ComboBox.ItemTemplate>
+                               <DataTemplate x:DataType="engine:Member">
+                                   <TextBlock Text="{Binding Username}" />
+                               </DataTemplate>
+                           </ComboBox.ItemTemplate>
+                       </ComboBox>
+                       <StackPanel Orientation="Horizontal" Spacing="8">
+                           <Button Content="Switch" Command="{Binding SwapAccountCommand}"
+                                   IsEnabled="{Binding AccountSwitcher.CanSwitch}" />
+                           <Button Content="Cancel" Command="{Binding ClosePaneCommand}" />
+                       </StackPanel>
+                   </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
@@ -197,6 +213,9 @@
                                   IsEnabled="{Binding CanManageMembers}"/>
                         <MenuItem Header="See Members" Command="{Binding OpenManageMembersCommand}"
                                   IsEnabled="{Binding HasActiveBoard}"/>
+                    </MenuItem>
+                    <MenuItem Header="Me">
+                        <MenuItem Header="Swap Account" Command="{Binding OpenSwapAccountCommand}"/>
                     </MenuItem>
                 </Menu>
                 <Grid ColumnDefinitions="220,*">
