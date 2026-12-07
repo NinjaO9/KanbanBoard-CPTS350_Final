@@ -35,6 +35,7 @@ public partial class MainViewModel : ViewModelBase
         this.CardCreation = new CreateCardViewModel(this.AppControler);
         this.MemberManagement = new ManageMembersViewModel(this.AppControler);
         this.AccountSwitcher = new SwitchAccountViewModel(this.AppControler);
+        this.NotificationCenter = new NotificationsViewModel(this.AppControler.CurrentMember);
         this.BoardColumns = [];
     }
 
@@ -232,6 +233,11 @@ public partial class MainViewModel : ViewModelBase
     public SwitchAccountViewModel AccountSwitcher { get; }
 
     /// <summary>
+    /// Gets notifications for the active account's watched cards.
+    /// </summary>
+    public NotificationsViewModel NotificationCenter { get; }
+
+    /// <summary>
     /// Gets columns for the selected board.
     /// </summary>
     public ObservableCollection<BoardColumnViewModel> BoardColumns { get; }
@@ -405,6 +411,16 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Opens the active account's card notifications.
+    /// </summary>
+    [RelayCommand]
+    public void OpenNotifications()
+    {
+        this.NotificationCenter.Refresh();
+        this.ActivePanel = SidePanel.Notifications;
+    }
+
+    /// <summary>
     /// Switches to the chosen account and shows its boards.
     /// </summary>
     [RelayCommand]
@@ -419,6 +435,7 @@ public partial class MainViewModel : ViewModelBase
         this.SelectedBoard = null;
         this.AppControler.SelectBoard(null);
         this.AppControler.CurrentMember = account;
+        this.NotificationCenter.SelectAccount(account);
         this.Boards.Clear();
         foreach (var board in account.Boards)
         {
