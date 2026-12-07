@@ -177,6 +177,21 @@ public partial class MainViewModel : ViewModelBase
         member != bug.Verifier;
 
     /// <summary>
+    /// Gets a value indicating whether the current account watches the selected card.
+    /// </summary>
+    public bool IsWatchingSelectedCard => this.SelectedCard is not null && this.AppControler.CurrentMember?.IsSubscribedTo(this.SelectedCard) == true;
+
+    /// <summary>
+    /// Gets a value indicating whether the current account can watch the selected card.
+    /// </summary>
+    public bool CanWatchSelectedCard => this.SelectedCard is not null && this.AppControler.CurrentMember is not null && !this.IsWatchingSelectedCard;
+
+    /// <summary>
+    /// Gets a value indicating whether the current account can stop watching the selected card.
+    /// </summary>
+    public bool CanStopWatchingSelectedCard => this.IsWatchingSelectedCard && this.SelectedCard?.Assignee != this.AppControler.CurrentMember;
+
+    /// <summary>
     /// Gets a value indicating whether a board is selected for display.
     /// </summary>
     public bool HasActiveBoard => this.SelectedBoard is not null;
@@ -413,6 +428,7 @@ public partial class MainViewModel : ViewModelBase
         this.MemberManagement.SelectBoard(null);
         this.OnPropertyChanged(nameof(this.CurrentAccountName));
         this.OnPropertyChanged(nameof(this.CanManageMembers));
+        this.RefreshWatchState();
         this.ClosePane();
     }
 
@@ -452,6 +468,7 @@ public partial class MainViewModel : ViewModelBase
             this.RefreshBoardCards();
             this.RefreshMoveOptions();
             this.RefreshBugVerificationState();
+            this.RefreshWatchState();
         }
         catch (System.InvalidOperationException exception)
         {
@@ -461,7 +478,56 @@ public partial class MainViewModel : ViewModelBase
             this.RefreshBoardCards();
             this.RefreshMoveOptions();
             this.RefreshBugVerificationState();
+            this.RefreshWatchState();
         }
+    }
+
+    /// <summary>
+    /// Starts watching the selected card.
+    /// </summary>
+    [RelayCommand]
+    public void WatchSelectedCard()
+    {
+        if (!this.CanWatchSelectedCard)
+        {
+            return;
+        }
+
+        try
+        {
+            this.AppControler.WatchCard(this.SelectedCard!);
+            this.CardActionError = string.Empty;
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.CardActionError = exception.Message;
+        }
+
+        this.RefreshWatchState();
+    }
+
+    /// <summary>
+    /// Stops watching the selected card.
+    /// </summary>
+    [RelayCommand]
+    public void StopWatchingSelectedCard()
+    {
+        if (!this.CanStopWatchingSelectedCard)
+        {
+            return;
+        }
+
+        try
+        {
+            this.AppControler.StopWatchingCard(this.SelectedCard!);
+            this.CardActionError = string.Empty;
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.CardActionError = exception.Message;
+        }
+
+        this.RefreshWatchState();
     }
 
     /// <summary>
@@ -559,6 +625,7 @@ public partial class MainViewModel : ViewModelBase
         this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
         this.RefreshMoveOptions();
         this.RefreshBugVerificationState();
+        this.RefreshWatchState();
     }
 
     /// <summary>
@@ -614,6 +681,16 @@ public partial class MainViewModel : ViewModelBase
         this.OnPropertyChanged(nameof(this.SelectedBugVerifierName));
         this.OnPropertyChanged(nameof(this.IsVerifierAssignee));
         this.OnPropertyChanged(nameof(this.CanVerifySelectedBug));
+    }
+
+    /// <summary>
+    /// Updates the selected card's watch state and available actions.
+    /// </summary>
+    private void RefreshWatchState()
+    {
+        this.OnPropertyChanged(nameof(this.IsWatchingSelectedCard));
+        this.OnPropertyChanged(nameof(this.CanWatchSelectedCard));
+        this.OnPropertyChanged(nameof(this.CanStopWatchingSelectedCard));
     }
 
     /// <summary>
