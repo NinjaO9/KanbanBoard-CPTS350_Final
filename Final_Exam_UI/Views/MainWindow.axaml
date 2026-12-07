@@ -125,6 +125,22 @@
                        </ItemsControl>
                        <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
                    </StackPanel>
+                   <StackPanel Spacing="12" IsVisible="{Binding IsViewingBoardHistory}">
+                       <TextBlock Text="Board history" FontSize="22" FontWeight="SemiBold" />
+                       <TextBlock Text="{Binding SelectedBoard.Name}" FontWeight="SemiBold" />
+                       <TextBlock Text="No activity yet." IsVisible="{Binding BoardHistory.HasNoHistory}" />
+                       <ItemsControl ItemsSource="{Binding BoardHistory.Items}">
+                           <ItemsControl.ItemTemplate>
+                               <DataTemplate x:DataType="vm:BoardHistoryItemViewModel">
+                                   <StackPanel Spacing="2" Margin="0,0,0,12">
+                                       <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                       <TextBlock Text="{Binding At}" Opacity="0.7" />
+                                   </StackPanel>
+                               </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                       </ItemsControl>
+                       <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
+                   </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
@@ -228,6 +244,8 @@
                         <MenuItem Header="New Card" Command="{Binding OpenCreateCardCommand}" IsEnabled="{Binding HasActiveBoard}"/>
                         <Separator />
                         <MenuItem Header="New Board" Command="{Binding OpenCreateBoardCommand}"/>
+                        <MenuItem Header="History" Command="{Binding OpenBoardHistoryCommand}"
+                                  IsEnabled="{Binding CanViewBoardHistory}"/>
                     </MenuItem>
                     <MenuItem Header="Team">
                         <MenuItem Header="Add Member" Command="{Binding OpenManageMembersCommand}"
