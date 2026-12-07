@@ -36,6 +36,7 @@ public partial class MainViewModel : ViewModelBase
         this.MemberManagement = new ManageMembersViewModel(this.AppControler);
         this.AccountSwitcher = new SwitchAccountViewModel(this.AppControler);
         this.NotificationCenter = new NotificationsViewModel(this.AppControler.CurrentMember);
+        this.BoardHistory = new BoardHistoryViewModel();
         this.BoardColumns = [];
     }
 
@@ -109,6 +110,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets a value indicating whether the current account owns the selected board.
     /// </summary>
     public bool CanManageMembers => this.SelectedBoard is not null && this.SelectedBoard.Owner == this.AppControler.CurrentMember;
+
+    /// <summary>
+    /// Gets a value indicating whether the current account can view the selected board's history.
+    /// </summary>
+    public bool CanViewBoardHistory => this.SelectedBoard is not null && this.SelectedBoard.Owner == this.AppControler.CurrentMember;
 
     /// <summary>
     /// Gets the name of the selected card's current assignee.
@@ -236,6 +242,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets notifications for the active account's watched cards.
     /// </summary>
     public NotificationsViewModel NotificationCenter { get; }
+
+    /// <summary>
+    /// Gets activity recorded for the selected board's owner.
+    /// </summary>
+    public BoardHistoryViewModel BoardHistory { get; }
 
     /// <summary>
     /// Gets columns for the selected board.
@@ -421,6 +432,21 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Opens the selected board's activity history for its owner.
+    /// </summary>
+    [RelayCommand]
+    public void OpenBoardHistory()
+    {
+        if (!this.CanViewBoardHistory)
+        {
+            return;
+        }
+
+        this.BoardHistory.Refresh();
+        this.ActivePanel = SidePanel.BoardHistory;
+    }
+
+    /// <summary>
     /// Switches to the chosen account and shows its boards.
     /// </summary>
     [RelayCommand]
@@ -443,8 +469,10 @@ public partial class MainViewModel : ViewModelBase
         }
 
         this.MemberManagement.SelectBoard(null);
+        this.BoardHistory.SelectBoard(null);
         this.OnPropertyChanged(nameof(this.CurrentAccountName));
         this.OnPropertyChanged(nameof(this.CanManageMembers));
+        this.OnPropertyChanged(nameof(this.CanViewBoardHistory));
         this.RefreshWatchState();
         this.ClosePane();
     }
@@ -613,6 +641,8 @@ public partial class MainViewModel : ViewModelBase
         this.CardCreation.RefreshAvailableCardTypes();
         this.MemberManagement.SelectBoard(value);
         this.OnPropertyChanged(nameof(this.CanManageMembers));
+        this.BoardHistory.SelectBoard(this.CanViewBoardHistory ? value : null);
+        this.OnPropertyChanged(nameof(this.CanViewBoardHistory));
         this.OnPropertyChanged(nameof(this.AvailableAssignees));
         this.BoardColumns.Clear();
         if (value is not null)
