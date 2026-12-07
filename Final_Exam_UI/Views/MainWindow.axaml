@@ -108,6 +108,23 @@
                            <Button Content="Cancel" Command="{Binding ClosePaneCommand}" />
                        </StackPanel>
                    </StackPanel>
+                   <StackPanel Spacing="12" IsVisible="{Binding IsViewingNotifications}">
+                       <TextBlock Text="Notifications" FontSize="22" FontWeight="SemiBold" />
+                       <TextBlock Text="No notifications yet."
+                                  IsVisible="{Binding NotificationCenter.HasNoNotifications}" />
+                       <ItemsControl ItemsSource="{Binding NotificationCenter.Items}">
+                           <ItemsControl.ItemTemplate>
+                               <DataTemplate x:DataType="vm:NotificationItemViewModel">
+                                   <StackPanel Spacing="2" Margin="0,0,0,12">
+                                       <TextBlock Text="{Binding CardTitle}" FontWeight="SemiBold" />
+                                       <TextBlock Text="{Binding Change}" />
+                                       <TextBlock Text="{Binding At}" Opacity="0.7" />
+                                   </StackPanel>
+                               </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                       </ItemsControl>
+                       <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
+                   </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
@@ -222,6 +239,7 @@
                     </MenuItem>
                     <MenuItem Header="Me">
                         <MenuItem Header="Swap Account" Command="{Binding OpenSwapAccountCommand}"/>
+                        <MenuItem Header="Notifications" Command="{Binding OpenNotificationsCommand}"/>
                     </MenuItem>
                 </Menu>
                 <Grid ColumnDefinitions="220,*">
