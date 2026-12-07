@@ -33,6 +33,7 @@ public partial class MainViewModel : ViewModelBase
         this.Boards = new ObservableCollection<Board>(appController.CurrentMember?.Boards ?? []);
         this.BoardCreation = new CreateBoardViewModel(this.AppControler);
         this.CardCreation = new CreateCardViewModel(this.AppControler);
+        this.MemberManagement = new ManageMembersViewModel(this.AppControler);
         this.BoardColumns = [];
     }
 
@@ -103,6 +104,11 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<Member> AvailableAssignees => this.SelectedBoard is null ? [] : this.SelectedBoard.Members.Prepend(this.SelectedBoard.Owner).ToArray();
 
     /// <summary>
+    /// Gets a value indicating whether the current account owns the selected board.
+    /// </summary>
+    public bool CanManageMembers => this.SelectedBoard is not null && this.SelectedBoard.Owner == this.AppControler.CurrentMember;
+
+    /// <summary>
     /// Gets the name of the selected card's current assignee.
     /// </summary>
     public string CurrentAssigneeName => this.SelectedCard?.Assignee?.Username ?? "Unassigned";
@@ -165,7 +171,7 @@ public partial class MainViewModel : ViewModelBase
     /// </summary>
     public bool CanVerifySelectedBug => this.SelectedCard is BugCard bug &&
         bug.Status?.Status != "Done" &&
-        this.AppControler.CurrentMember is Member member &&
+        this.AppControler.CurrentMember is { } member &&
         member != bug.Assignee &&
         member != bug.Verifier;
 
@@ -203,6 +209,11 @@ public partial class MainViewModel : ViewModelBase
     /// Gets the form for creating a card on the selected board.
     /// </summary>
     public CreateCardViewModel CardCreation { get; }
+
+    /// <summary>
+    /// Gets the selected board's member management form.
+    /// </summary>
+    public ManageMembersViewModel MemberManagement { get; }
 
     /// <summary>
     /// Gets columns for the selected board.
@@ -329,6 +340,33 @@ public partial class MainViewModel : ViewModelBase
     public void CancelCreateCard() => this.ClosePane();
 
     /// <summary>
+    /// Opens member management for the selected board.
+    /// </summary>
+    [RelayCommand]
+    public void OpenManageMembers()
+    {
+        if (!this.CanManageMembers)
+        {
+            return;
+        }
+
+        this.MemberManagement.Reset();
+        this.ActivePanel = SidePanel.ManageMembers;
+    }
+
+    /// <summary>
+    /// Adds the selected account to the board.
+    /// </summary>
+    [RelayCommand]
+    public void AddBoardMember()
+    {
+        if (this.MemberManagement.TryAddMember())
+        {
+            this.OnPropertyChanged(nameof(this.AvailableAssignees));
+        }
+    }
+
+    /// <summary>
     /// Opens a card from the selected board in the details pane.
     /// </summary>
     /// <param name="card">Card chosen from a board column.</param>
@@ -440,6 +478,8 @@ public partial class MainViewModel : ViewModelBase
         this.AppControler.SelectBoard(value);
         this.CardCreation.Reset();
         this.CardCreation.RefreshAvailableCardTypes();
+        this.MemberManagement.SelectBoard(value);
+        this.OnPropertyChanged(nameof(this.CanManageMembers));
         this.OnPropertyChanged(nameof(this.AvailableAssignees));
         this.BoardColumns.Clear();
         if (value is not null)

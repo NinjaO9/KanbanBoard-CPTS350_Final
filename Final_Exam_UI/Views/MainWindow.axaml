@@ -54,6 +54,32 @@
                            <Button Content="Cancel" Command="{Binding CancelCreateCardCommand}" />
                        </StackPanel>
                    </StackPanel>
+                   <StackPanel Spacing="12" IsVisible="{Binding IsManagingMembers}">
+                       <TextBlock Text="Add board member" FontSize="22" FontWeight="SemiBold" />
+                       <TextBlock Text="People on this board" FontWeight="SemiBold" />
+                       <ItemsControl ItemsSource="{Binding MemberManagement.BoardMembers}">
+                           <ItemsControl.ItemTemplate>
+                               <DataTemplate x:DataType="engine:Member">
+                                   <TextBlock Text="{Binding Username}" />
+                               </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                       </ItemsControl>
+                       <ComboBox ItemsSource="{Binding MemberManagement.AvailableMembersToAdd}"
+                                 SelectedItem="{Binding MemberManagement.SelectedMemberToAdd}"
+                                 PlaceholderText="Choose an account">
+                           <ComboBox.ItemTemplate>
+                               <DataTemplate x:DataType="engine:Member">
+                                   <TextBlock Text="{Binding Username}" />
+                               </DataTemplate>
+                           </ComboBox.ItemTemplate>
+                       </ComboBox>
+                       <TextBlock Text="{Binding MemberManagement.Error}" Foreground="Firebrick" TextWrapping="Wrap" />
+                       <StackPanel Orientation="Horizontal" Spacing="8">
+                           <Button Content="Add member" Command="{Binding AddBoardMemberCommand}"
+                                   IsEnabled="{Binding MemberManagement.CanAddMember}" />
+                           <Button Content="Close" Command="{Binding ClosePaneCommand}" />
+                       </StackPanel>
+                   </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding CardEditor.CardType}" FontWeight="SemiBold" />
@@ -153,7 +179,8 @@
                         <MenuItem Header="New Board" Command="{Binding OpenCreateBoardCommand}"/>
                     </MenuItem>
                     <MenuItem Header="Team">
-                        <MenuItem Header="Add Member"/>
+                        <MenuItem Header="Add Member" Command="{Binding OpenManageMembersCommand}"
+                                  IsEnabled="{Binding CanManageMembers}"/>
                         <MenuItem Header="Remove Member"/>
                         <MenuItem Header="See Members"/>
                     </MenuItem>
