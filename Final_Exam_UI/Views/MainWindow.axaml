@@ -44,10 +44,18 @@
                        <TextBox Text="{Binding CardCreation.NewCardTitle}" PlaceholderText="Title" />
                        <TextBox Text="{Binding CardCreation.NewCardDescription}"
                                 PlaceholderText="Description" AcceptsReturn="True" />
+                       <TextBox Text="{Binding CardCreation.DueDateText}"
+                                PlaceholderText="Due date YYYY-MM-DD (optional)" />
+                       <ComboBox ItemsSource="{Binding CardCreation.BugSeverities}"
+                                 SelectedItem="{Binding CardCreation.SelectedSeverity}"
+                                 IsVisible="{Binding CardCreation.IsBugCard}" />
                        <TextBox Text="{Binding CardCreation.AcceptanceCriteriaText}"
                                 PlaceholderText="Acceptance criteria, one per line"
                                 AcceptsReturn="True" MinHeight="80"
                                 IsVisible="{Binding CardCreation.IsFeatureCard}" />
+                       <TextBox Text="{Binding CardCreation.RecurrenceDaysText}"
+                                PlaceholderText="Recurrence in days (optional)"
+                                IsVisible="{Binding CardCreation.IsRecurringCard}" />
                        <TextBlock Text="{Binding CardCreation.Error}" Foreground="Firebrick" />
                        <StackPanel Orientation="Horizontal" Spacing="8">
                            <Button Content="Create card" Command="{Binding CreateCardCommand}" />
@@ -150,6 +158,11 @@
                         <StackPanel Spacing="8" IsVisible="{Binding CardEditor.IsViewing}">
                             <TextBlock Text="{Binding CardEditor.Card.Title}" FontSize="18" />
                             <TextBlock Text="{Binding CardEditor.Card.Description}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding CardEditor.DueDateDisplay, StringFormat='Due date: {0}'}" />
+                            <TextBlock Text="{Binding CardEditor.Severity, StringFormat='Severity: {0}'}"
+                                       IsVisible="{Binding CardEditor.IsBugCard}" />
+                            <TextBlock Text="{Binding CardEditor.RecurrenceDaysDisplay, StringFormat='Recurrence in days: {0}'}"
+                                       IsVisible="{Binding CardEditor.IsRecurringCard}" />
                             <StackPanel Spacing="6" IsVisible="{Binding CardEditor.IsFeatureCard}">
                                 <TextBlock Text="Acceptance criteria" FontWeight="SemiBold" />
                                 <ItemsControl ItemsSource="{Binding CardEditor.Criteria}">
@@ -222,6 +235,19 @@
                            <TextBlock Text="Description" />
                             <TextBox Text="{Binding CardEditor.Description, UpdateSourceTrigger=PropertyChanged}"
                                     AcceptsReturn="True" MinHeight="80" />
+                           <TextBlock Text="Due date" />
+                           <TextBox Text="{Binding CardEditor.DueDateText, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="YYYY-MM-DD (optional)" />
+                           <StackPanel Spacing="6" IsVisible="{Binding CardEditor.IsBugCard}">
+                               <TextBlock Text="Severity" />
+                               <ComboBox ItemsSource="{Binding CardEditor.BugSeverities}"
+                                         SelectedItem="{Binding CardEditor.Severity}" />
+                           </StackPanel>
+                           <StackPanel Spacing="6" IsVisible="{Binding CardEditor.IsRecurringCard}">
+                               <TextBlock Text="Recurrence in days" />
+                               <TextBox Text="{Binding CardEditor.RecurrenceDaysText, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="Optional positive number" />
+                           </StackPanel>
                             <TextBlock Text="{Binding CardEditor.Error}" Foreground="Firebrick" />
                            <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="Save" Command="{Binding CardEditor.SaveCommand}" />

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -34,6 +35,14 @@ public partial class CardEditorViewModel : ViewModelBase
         this.Card = card;
         this.Title = card.Title;
         this.Description = card.Description;
+        this.DueDateText = card.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+        this.Severity = (card as BugCard)?.Severity ?? BugSeverity.Medium;
+        this.RecurrenceDaysText = card switch
+        {
+            FunCard fun => fun.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            ChoreCard chore => chore.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            _ => string.Empty,
+        };
         this.Criteria = [];
         if (card is FeatureCard feature)
         {
@@ -58,6 +67,36 @@ public partial class CardEditorViewModel : ViewModelBase
     /// Gets a value indicating whether the card is a feature.
     /// </summary>
     public bool IsFeatureCard => this.Card is FeatureCard;
+
+    /// <summary>
+    /// Gets a value indicating whether the selected card is a bug.
+    /// </summary>
+    public bool IsBugCard => this.Card is BugCard;
+
+    /// <summary>
+    /// Gets a value indicating whether the selected card supports recurrence.
+    /// </summary>
+    public bool IsRecurringCard => this.Card is FunCard or ChoreCard;
+
+    /// <summary>
+    /// Gets the available bug severity values.
+    /// </summary>
+    public BugSeverity[] BugSeverities { get; } = Enum.GetValues<BugSeverity>();
+
+    /// <summary>
+    /// Gets the due date text for display.
+    /// </summary>
+    public string DueDateDisplay => this.Card.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "None";
+
+    /// <summary>
+    /// Gets the recurrence interval text for display.
+    /// </summary>
+    public string RecurrenceDaysDisplay => this.Card switch
+    {
+        FunCard fun => fun.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? "None",
+        ChoreCard chore => chore.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? "None",
+        _ => "None",
+    };
 
     /// <summary>
     /// Gets the feature's acceptance criteria for display and checking.
@@ -91,6 +130,24 @@ public partial class CardEditorViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty]
     public partial string Description { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional due date in YYYY-MM-DD format.
+    /// </summary>
+    [ObservableProperty]
+    public partial string DueDateText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the bug severity.
+    /// </summary>
+    [ObservableProperty]
+    public partial BugSeverity Severity { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional recurrence interval in days.
+    /// </summary>
+    [ObservableProperty]
+    public partial string RecurrenceDaysText { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the text of a new acceptance criterion.
@@ -136,12 +193,44 @@ public partial class CardEditorViewModel : ViewModelBase
             return;
         }
 
+        DateTime? dueDate = null;
+        if (!string.IsNullOrWhiteSpace(this.DueDateText))
+        {
+            if (!DateTime.TryParseExact(this.DueDateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+            {
+                this.Error = "Due date must use YYYY-MM-DD.";
+                return;
+            }
+
+            dueDate = parsedDate;
+        }
+
+        int? recurrenceDays = null;
+        if (this.IsRecurringCard && !string.IsNullOrWhiteSpace(this.RecurrenceDaysText))
+        {
+            if (!int.TryParse(this.RecurrenceDaysText, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedDays) || parsedDays <= 0)
+            {
+                this.Error = "Recurrence must be a positive number of days.";
+                return;
+            }
+
+            recurrenceDays = parsedDays;
+        }
+
         try
         {
             var details = this.Card.CaptureEditDetails() with
             {
                 Title = this.Title.Trim(),
                 Description = this.Description,
+                DueDate = dueDate,
+            };
+            details = details switch
+            {
+                BugCardEditDetails bug => bug with { Severity = this.Severity },
+                FunCardEditDetails fun => fun with { RecurrenceDays = recurrenceDays },
+                ChoreCardEditDetails chore => chore with { RecurrenceDays = recurrenceDays },
+                _ => details,
             };
             this._controller.EditCard(this.Card, details);
             this.ResetDraft();
@@ -304,6 +393,16 @@ public partial class CardEditorViewModel : ViewModelBase
     {
         this.Title = this.Card.Title;
         this.Description = this.Card.Description;
+        this.DueDateText = this.Card.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+        this.Severity = (this.Card as BugCard)?.Severity ?? BugSeverity.Medium;
+        this.RecurrenceDaysText = this.Card switch
+        {
+            FunCard fun => fun.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            ChoreCard chore => chore.RecurrenceDays?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            _ => string.Empty,
+        };
+        this.OnPropertyChanged(nameof(this.DueDateDisplay));
+        this.OnPropertyChanged(nameof(this.RecurrenceDaysDisplay));
         this.Error = string.Empty;
     }
 
