@@ -237,8 +237,8 @@
             <DockPanel VerticalAlignment="Top">
                 <Menu DockPanel.Dock="Top">
                     <MenuItem Header="Edit">
-                        <MenuItem Header="Undo"/>
-                        <MenuItem Header="Redo"/>
+                        <MenuItem Header="Undo" Command="{Binding UndoCommand}"/>
+                        <MenuItem Header="Redo" Command="{Binding RedoCommand}"/>
                     </MenuItem>
                     <MenuItem Header="Board">
                         <MenuItem Header="New Card" Command="{Binding OpenCreateCardCommand}" IsEnabled="{Binding HasActiveBoard}"/>
@@ -260,6 +260,9 @@
                         <MenuItem Header="Notifications" Command="{Binding OpenNotificationsCommand}"/>
                     </MenuItem>
                 </Menu>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding HistoryActionError}"
+                           IsVisible="{Binding HasHistoryActionError}"
+                           Foreground="Firebrick" TextWrapping="Wrap" Margin="16,4" />
                 <Grid ColumnDefinitions="220,*">
                     <StackPanel Grid.Column="0" Spacing="8" Margin="16">
                         <TextBlock Text="{Binding CurrentAccountName}" />

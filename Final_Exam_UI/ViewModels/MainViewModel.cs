@@ -96,6 +96,17 @@ public partial class MainViewModel : ViewModelBase
     public partial string CardActionError { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets an error from an undo or redo attempt.
+    /// </summary>
+    [ObservableProperty]
+    public partial string HistoryActionError { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether an undo or redo error is visible.
+    /// </summary>
+    public bool HasHistoryActionError => this.HistoryActionError.Length > 0;
+
+    /// <summary>
     /// Gets or sets the editor for the selected card.
     /// </summary>
     [ObservableProperty]
@@ -470,6 +481,7 @@ public partial class MainViewModel : ViewModelBase
 
         this.MemberManagement.SelectBoard(null);
         this.BoardHistory.SelectBoard(null);
+        this.HistoryActionError = string.Empty;
         this.OnPropertyChanged(nameof(this.CurrentAccountName));
         this.OnPropertyChanged(nameof(this.CanManageMembers));
         this.OnPropertyChanged(nameof(this.CanViewBoardHistory));
@@ -576,6 +588,42 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Undoes the current account's last action.
+    /// </summary>
+    [RelayCommand]
+    public void Undo()
+    {
+        try
+        {
+            this.AppControler.Undo();
+            this.RefreshAfterHistoryChange();
+            this.HistoryActionError = string.Empty;
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.HistoryActionError = exception.Message;
+        }
+    }
+
+    /// <summary>
+    /// Redoes the current account's last undone action.
+    /// </summary>
+    [RelayCommand]
+    public void Redo()
+    {
+        try
+        {
+            this.AppControler.Redo();
+            this.RefreshAfterHistoryChange();
+            this.HistoryActionError = string.Empty;
+        }
+        catch (System.InvalidOperationException exception)
+        {
+            this.HistoryActionError = exception.Message;
+        }
+    }
+
+    /// <summary>
     /// Verifies the selected bug through the controller.
     /// </summary>
     [RelayCommand]
@@ -636,6 +684,7 @@ public partial class MainViewModel : ViewModelBase
     {
         this.ClosePane();
         this.SelectedCard = null;
+        this.HistoryActionError = string.Empty;
         this.AppControler.SelectBoard(value);
         this.CardCreation.Reset();
         this.CardCreation.RefreshAvailableCardTypes();
@@ -691,6 +740,58 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSelectedAssigneeChanged(Member? value)
     {
         this.OnPropertyChanged(nameof(this.CanSubmitAssignment));
+    }
+
+    /// <summary>
+    /// Updates the visibility of an undo or redo error.
+    /// </summary>
+    /// <param name="value">Current error message.</param>
+    partial void OnHistoryActionErrorChanged(string value)
+    {
+        this.OnPropertyChanged(nameof(this.HasHistoryActionError));
+    }
+
+    /// <summary>
+    /// Refreshes boards and open panes after an undo or redo.
+    /// </summary>
+    private void RefreshAfterHistoryChange()
+    {
+        var accessibleBoards = this.AppControler.CurrentMember?.Boards.ToArray() ?? [];
+        if (this.SelectedBoard is not null && !accessibleBoards.Contains(this.SelectedBoard))
+        {
+            this.SelectedBoard = null;
+        }
+
+        foreach (var board in this.Boards.Where(board => !accessibleBoards.Contains(board)).ToArray())
+        {
+            this.Boards.Remove(board);
+        }
+
+        foreach (var board in accessibleBoards.Where(board => !this.Boards.Contains(board)))
+        {
+            this.Boards.Add(board);
+        }
+
+        if (this.SelectedCard is not null)
+        {
+            if (this.SelectedBoard?.Cards.Contains(this.SelectedCard) != true)
+            {
+                this.SelectedCard = null;
+                this.ClosePane();
+            }
+            else
+            {
+                this.OnSelectedCardChanged(this.SelectedCard);
+            }
+        }
+
+        this.RefreshBoardCards();
+        this.MemberManagement.SelectBoard(this.SelectedBoard);
+        this.BoardHistory.Refresh();
+        this.NotificationCenter.Refresh();
+        this.OnPropertyChanged(nameof(this.AvailableAssignees));
+        this.OnPropertyChanged(nameof(this.CanManageMembers));
+        this.OnPropertyChanged(nameof(this.CanViewBoardHistory));
     }
 
     /// <summary>
