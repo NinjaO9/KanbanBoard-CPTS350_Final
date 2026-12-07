@@ -3,6 +3,7 @@
 // </copyright>
 
 using Final_Exam_Engine;
+using Final_Exam_Engine.Actions;
 using Final_Exam_Engine.BoardTemplates;
 using Final_Exam_Engine.Cards;
 
@@ -88,7 +89,7 @@ public class BoardTests
         member.BoardNotificationReceived += (_, message) => memberMessages.Add(message);
         outsider.BoardNotificationReceived += (_, message) => outsiderMessages.Add(message);
 
-        board.CheckCriterion(card, 0, true, this._owner);
+        new CheckCriterionAction(board, card, 0, true, this._owner).Execute();
 
         const string expected = "owner: Updated acceptance criterion on 'Feature'";
         Assert.Multiple(() =>

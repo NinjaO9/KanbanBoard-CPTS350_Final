@@ -4,6 +4,7 @@
     <option name="projectPerEditor">
       <map>
         <entry key="Final_Exam_UI/App.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
+        <entry key="Final_Exam_UI/Views/CreateBoardPanel.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
         <entry key="Final_Exam_UI/Views/LoginWindow.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
         <entry key="Final_Exam_UI/Views/MainWindow.axaml" value="Final_Exam_UI/Final_Exam_UI.csproj" />
         <entry key="PropertyChangedEventsDemo/App.axaml" value="PropertyChangedEventsDemo/PropertyChangedEventsDemo.csproj" />
