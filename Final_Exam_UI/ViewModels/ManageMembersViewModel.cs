@@ -45,10 +45,21 @@ public partial class ManageMembersViewModel : ViewModelBase
     public IReadOnlyList<Member> AvailableMembersToAdd => this._board is null ? [] : this._controller.Members.Where(member => member != this._board.Owner && !this._board.Members.Contains(member)).ToArray();
 
     /// <summary>
+    /// Gets board members who can be removed by the owner.
+    /// </summary>
+    public IReadOnlyList<Member> RemovableMembers => this._board is null ? [] : this._board.Members.ToArray();
+
+    /// <summary>
     /// Gets or sets the account selected for addition to the board.
     /// </summary>
     [ObservableProperty]
     public partial Member? SelectedMemberToAdd { get; set; }
+
+    /// <summary>
+    /// Gets or sets the board member selected for removal.
+    /// </summary>
+    [ObservableProperty]
+    public partial Member? SelectedMemberToRemove { get; set; }
 
     /// <summary>
     /// Gets or sets an error from adding a board member.
@@ -62,6 +73,11 @@ public partial class ManageMembersViewModel : ViewModelBase
     public bool CanAddMember => this._board?.Owner == this._controller.CurrentMember && this.SelectedMemberToAdd is not null;
 
     /// <summary>
+    /// Gets a value indicating whether the selected member can be removed.
+    /// </summary>
+    public bool CanRemoveMember => this._board?.Owner == this._controller.CurrentMember && this.SelectedMemberToRemove is not null;
+
+    /// <summary>
     /// Refreshes the member lists for a newly selected board.
     /// </summary>
     /// <param name="board">Board selected in the main view.</param>
@@ -71,7 +87,9 @@ public partial class ManageMembersViewModel : ViewModelBase
         this.Reset();
         this.OnPropertyChanged(nameof(this.BoardMembers));
         this.OnPropertyChanged(nameof(this.AvailableMembersToAdd));
+        this.OnPropertyChanged(nameof(this.RemovableMembers));
         this.OnPropertyChanged(nameof(this.CanAddMember));
+        this.OnPropertyChanged(nameof(this.CanRemoveMember));
     }
 
     /// <summary>
@@ -80,6 +98,7 @@ public partial class ManageMembersViewModel : ViewModelBase
     public void Reset()
     {
         this.SelectedMemberToAdd = null;
+        this.SelectedMemberToRemove = null;
         this.Error = string.Empty;
     }
 
@@ -100,6 +119,34 @@ public partial class ManageMembersViewModel : ViewModelBase
             this.Reset();
             this.OnPropertyChanged(nameof(this.BoardMembers));
             this.OnPropertyChanged(nameof(this.AvailableMembersToAdd));
+            this.OnPropertyChanged(nameof(this.RemovableMembers));
+            return true;
+        }
+        catch (InvalidOperationException exception)
+        {
+            this.Error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Attempts to remove the selected member from the board.
+    /// </summary>
+    /// <returns>Whether the member was removed.</returns>
+    public bool TryRemoveMember()
+    {
+        if (!this.CanRemoveMember)
+        {
+            return false;
+        }
+
+        try
+        {
+            this._controller.RemoveBoardMember(this.SelectedMemberToRemove!);
+            this.Reset();
+            this.OnPropertyChanged(nameof(this.BoardMembers));
+            this.OnPropertyChanged(nameof(this.AvailableMembersToAdd));
+            this.OnPropertyChanged(nameof(this.RemovableMembers));
             return true;
         }
         catch (InvalidOperationException exception)
@@ -116,5 +163,14 @@ public partial class ManageMembersViewModel : ViewModelBase
     partial void OnSelectedMemberToAddChanged(Member? value)
     {
         this.OnPropertyChanged(nameof(this.CanAddMember));
+    }
+
+    /// <summary>
+    /// Updates the remove action when another board member is chosen.
+    /// </summary>
+    /// <param name="value">Member selected for removal.</param>
+    partial void OnSelectedMemberToRemoveChanged(Member? value)
+    {
+        this.OnPropertyChanged(nameof(this.CanRemoveMember));
     }
 }

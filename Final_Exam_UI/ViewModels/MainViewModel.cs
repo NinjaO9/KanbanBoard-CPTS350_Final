@@ -340,12 +340,12 @@ public partial class MainViewModel : ViewModelBase
     public void CancelCreateCard() => this.ClosePane();
 
     /// <summary>
-    /// Opens member management for the selected board.
+    /// Opens the selected board's member pane.
     /// </summary>
     [RelayCommand]
     public void OpenManageMembers()
     {
-        if (!this.CanManageMembers)
+        if (this.SelectedBoard is null)
         {
             return;
         }
@@ -361,6 +361,18 @@ public partial class MainViewModel : ViewModelBase
     public void AddBoardMember()
     {
         if (this.MemberManagement.TryAddMember())
+        {
+            this.OnPropertyChanged(nameof(this.AvailableAssignees));
+        }
+    }
+
+    /// <summary>
+    /// Removes the selected member from the board.
+    /// </summary>
+    [RelayCommand]
+    public void RemoveBoardMember()
+    {
+        if (this.MemberManagement.TryRemoveMember())
         {
             this.OnPropertyChanged(nameof(this.AvailableAssignees));
         }

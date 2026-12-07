@@ -55,7 +55,7 @@
                        </StackPanel>
                    </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsManagingMembers}">
-                       <TextBlock Text="Add board member" FontSize="22" FontWeight="SemiBold" />
+                       <TextBlock Text="Board members" FontSize="22" FontWeight="SemiBold" />
                        <TextBlock Text="People on this board" FontWeight="SemiBold" />
                        <ItemsControl ItemsSource="{Binding MemberManagement.BoardMembers}">
                            <ItemsControl.ItemTemplate>
@@ -64,21 +64,33 @@
                                </DataTemplate>
                            </ItemsControl.ItemTemplate>
                        </ItemsControl>
-                       <ComboBox ItemsSource="{Binding MemberManagement.AvailableMembersToAdd}"
-                                 SelectedItem="{Binding MemberManagement.SelectedMemberToAdd}"
-                                 PlaceholderText="Choose an account">
-                           <ComboBox.ItemTemplate>
-                               <DataTemplate x:DataType="engine:Member">
-                                   <TextBlock Text="{Binding Username}" />
-                               </DataTemplate>
-                           </ComboBox.ItemTemplate>
-                       </ComboBox>
-                       <TextBlock Text="{Binding MemberManagement.Error}" Foreground="Firebrick" TextWrapping="Wrap" />
-                       <StackPanel Orientation="Horizontal" Spacing="8">
+                       <StackPanel Spacing="12" IsVisible="{Binding CanManageMembers}">
+                           <ComboBox ItemsSource="{Binding MemberManagement.AvailableMembersToAdd}"
+                                     SelectedItem="{Binding MemberManagement.SelectedMemberToAdd}"
+                                     PlaceholderText="Choose an account">
+                               <ComboBox.ItemTemplate>
+                                   <DataTemplate x:DataType="engine:Member">
+                                       <TextBlock Text="{Binding Username}" />
+                                   </DataTemplate>
+                               </ComboBox.ItemTemplate>
+                           </ComboBox>
                            <Button Content="Add member" Command="{Binding AddBoardMemberCommand}"
-                                   IsEnabled="{Binding MemberManagement.CanAddMember}" />
-                           <Button Content="Close" Command="{Binding ClosePaneCommand}" />
+                                   IsEnabled="{Binding MemberManagement.CanAddMember}" HorizontalAlignment="Left" />
+                           <TextBlock Text="Remove a member" FontWeight="SemiBold" />
+                           <ComboBox ItemsSource="{Binding MemberManagement.RemovableMembers}"
+                                     SelectedItem="{Binding MemberManagement.SelectedMemberToRemove}"
+                                     PlaceholderText="Choose a member">
+                               <ComboBox.ItemTemplate>
+                                   <DataTemplate x:DataType="engine:Member">
+                                       <TextBlock Text="{Binding Username}" />
+                                   </DataTemplate>
+                               </ComboBox.ItemTemplate>
+                           </ComboBox>
+                           <Button Content="Remove member" Command="{Binding RemoveBoardMemberCommand}"
+                                   IsEnabled="{Binding MemberManagement.CanRemoveMember}" HorizontalAlignment="Left" />
+                           <TextBlock Text="{Binding MemberManagement.Error}" Foreground="Firebrick" TextWrapping="Wrap" />
                        </StackPanel>
+                       <Button Content="Close" Command="{Binding ClosePaneCommand}" HorizontalAlignment="Left" />
                    </StackPanel>
                    <StackPanel Spacing="12" IsVisible="{Binding IsEditingCard}">
                        <TextBlock Text="Card details" FontSize="22" FontWeight="SemiBold" />
@@ -181,8 +193,10 @@
                     <MenuItem Header="Team">
                         <MenuItem Header="Add Member" Command="{Binding OpenManageMembersCommand}"
                                   IsEnabled="{Binding CanManageMembers}"/>
-                        <MenuItem Header="Remove Member"/>
-                        <MenuItem Header="See Members"/>
+                        <MenuItem Header="Remove Member" Command="{Binding OpenManageMembersCommand}"
+                                  IsEnabled="{Binding CanManageMembers}"/>
+                        <MenuItem Header="See Members" Command="{Binding OpenManageMembersCommand}"
+                                  IsEnabled="{Binding HasActiveBoard}"/>
                     </MenuItem>
                 </Menu>
                 <Grid ColumnDefinitions="220,*">
