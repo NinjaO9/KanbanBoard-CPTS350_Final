@@ -38,10 +38,13 @@ public sealed class VerifyBugAction : IUndoableAction
     /// <inheritdoc />
     public void Execute()
     {
+        this._board.RequireCard(this._card);
+        this._board.RequireBoardMember(this._actor);
         if (!this._hasExecuted)
         {
             this._previousVerifier = this._card.Verifier;
-            this._board.VerifyBug(this._card, this._actor);
+            this._card.Verify(this._actor);
+            this._board.NotifyMembers(this._actor, $"Verified '{this._card.Title}'");
             this._hasExecuted = true;
         }
         else

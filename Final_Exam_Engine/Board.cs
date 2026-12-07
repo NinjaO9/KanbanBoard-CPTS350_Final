@@ -306,44 +306,6 @@ public class Board : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Checks the criterion of a card.
-    /// </summary>
-    /// <param name="card">Card to check.</param>
-    /// <param name="index">Index of thr criteria to check.</param>
-    /// <param name="isChecked">New check status for the criterion.</param>
-    /// <param name="actor">Member doing the action.</param>
-    /// <exception cref="InvalidOperationException">Invalid state.</exception>
-    public void CheckCriterion(FeatureCard card, int index, bool isChecked, Member actor)
-    {
-        this.RequireCard(card);
-        if (actor != this.Owner && actor != card.Assignee)
-        {
-            throw new InvalidOperationException("Only the owner or assignee can update criteria.");
-        }
-
-        card.SetCriterionChecked(index, isChecked);
-        this.NotifyMembers(actor, $"Updated acceptance criterion on '{card.Title}'");
-    }
-
-    /// <summary>
-    /// Verifies a bug for a card.
-    /// </summary>
-    /// <param name="card">Card to verify bug for.</param>
-    /// <param name="actor">member completing action.</param>
-    /// <exception cref="InvalidOperationException">Invalid state.</exception>
-    public void VerifyBug(BugCard card, Member actor)
-    {
-        this.RequireCard(card);
-        if (actor != this.Owner && !this.Members.Contains(actor))
-        {
-            throw new InvalidOperationException("Only a board member can verify a bug.");
-        }
-
-        card.Verify(actor);
-        this.NotifyMembers(actor, $"Verified '{card.Title}'");
-    }
-
-    /// <summary>
     /// Removes card from the board's collection.
     /// </summary>
     /// <param name="cardId">ID of the card to be removed.</param>
@@ -465,6 +427,37 @@ public class Board : INotifyPropertyChanged
         card.RemoveDependency(prerequisite);
     }
 
+    /// <summary>Requires the card to belong to this board.</summary>
+    /// <param name="card">Card to check.</param>
+    public void RequireCard(Card card)
+    {
+        if (!this.Cards.Contains(card))
+        {
+            throw new InvalidOperationException("Card does not belong to this board.");
+        }
+    }
+
+    /// <summary>Requires the actor to own the board or be assigned to the card.</summary>
+    /// <param name="card">Card being changed.</param>
+    /// <param name="actor">Member making the change.</param>
+    public void RequireOwnerOrAssignee(Card card, Member actor)
+    {
+        if (actor != this.Owner && actor != card.Assignee)
+        {
+            throw new InvalidOperationException("Only the board owner or card assignee can perform this action.");
+        }
+    }
+
+    /// <summary>Requires the actor to own or belong to this board.</summary>
+    /// <param name="actor">Member making the change.</param>
+    public void RequireBoardMember(Member actor)
+    {
+        if (actor != this.Owner && !this.Members.Contains(actor))
+        {
+            throw new InvalidOperationException("Only a board member can perform this action.");
+        }
+    }
+
     /// <summary>
     /// Actions to do when a property of the board is changed.
     /// </summary>
@@ -576,17 +569,5 @@ public class Board : INotifyPropertyChanged
         copy.DueDate = card.DueDate?.AddDays(days.Value);
         this.AddCard(copy);
         this.NotifyMembers(actor, $"Created recurring copy of '{card.Title}'");
-    }
-
-    /// <summary>
-    /// Requires the card to belong to this board.
-    /// </summary>
-    /// <param name="card">Card to check.</param>
-    private void RequireCard(Card card)
-    {
-        if (!this.Cards.Contains(card))
-        {
-            throw new InvalidOperationException("Card does not belong to this board.");
-        }
     }
 }

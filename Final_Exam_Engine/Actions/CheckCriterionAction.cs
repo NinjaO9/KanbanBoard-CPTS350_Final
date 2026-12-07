@@ -45,10 +45,14 @@ public sealed class CheckCriterionAction : IUndoableAction
     /// <inheritdoc />
     public void Execute()
     {
+        this._board.RequireCard(this._card);
+        this._board.RequireOwnerOrAssignee(this._card, this._actor);
         if (this._previous is null)
         {
-            this._previous = this._card.Criteria[this._index].IsChecked;
-            this._board.CheckCriterion(this._card, this._index, this._isChecked, this._actor);
+            var previous = this._card.Criteria[this._index].IsChecked;
+            this._card.SetCriterionChecked(this._index, this._isChecked);
+            this._previous = previous;
+            this._board.NotifyMembers(this._actor, $"Updated acceptance criterion on '{this._card.Title}'");
         }
         else
         {

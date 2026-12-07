@@ -199,6 +199,11 @@ public class ApplicationController
             throw new InvalidOperationException("Select a board and sign in first.");
         }
 
+        if (this._currentMember.IsSubscribedTo(card))
+        {
+            throw new InvalidOperationException("You are already subscribed to this card.");
+        }
+
         this.ExecuteAndRecord(new WatchCardAction(this._currentBoard, card, this._currentMember, watch: true));
     }
 
@@ -209,6 +214,11 @@ public class ApplicationController
         if (this._currentBoard is null || this._currentMember is null || !this._currentBoard.Cards.Contains(card))
         {
             throw new InvalidOperationException("Select a board and sign in first.");
+        }
+
+        if (!this._currentMember.IsSubscribedTo(card))
+        {
+            throw new InvalidOperationException("You are not subscribed to this card.");
         }
 
         this.ExecuteAndRecord(new WatchCardAction(this._currentBoard, card, this._currentMember, watch: false));
